@@ -1,0 +1,69 @@
+# Builds the image here instead of on the Dokploy host VM 300, where a build shares the RAM of the live apps
+# (2026-10-15 a build there got them SIGKILLed and corrupted the Dokploy database). Dokploy only pulls the
+# finished image from GHCR and restarts the app.
+# Public repo: GitHub-hosted runners are free here, and a self-hosted runner must not serve public repos.
+name: image
+
+on:
+  # "Build and deploy docs" pushes the finished site to the branch deploy; this builds the image from it.
+  workflow_run:
+    workflows: ["Build and deploy docs"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: deploy
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:deploy
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+          # Layer cache in GHCR (container storage there is free); the Actions cache is billed storage.
+          cache-from: type=registry,ref=${{ env.IMAGE }}:buildcache
+          cache-to: type=registry,ref=${{ env.IMAGE }}:buildcache,mode=max,ignore-error=true
+
+      # The webhook is the deploy URL of the Dokploy app; without it the image is pushed but nothing restarts,
+      # and the run says so instead of passing silently.
+      - name: Dokploy deploy
+        env:
+          WEBHOOK: ${{ secrets.DOKPLOY_DEPLOY_WEBHOOK }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::warning::DOKPLOY_DEPLOY_WEBHOOK is not set, Dokploy was not triggered"
+            exit 0
+          fi
+          code=$(curl -s -o response.txt -w '%{http_code}' -X POST "$WEBHOOK")
+          echo "Dokploy answered $code: $(cat response.txt)"
+          if [ "$code" -ge 300 ]; then
+            echo "::error::Dokploy deploy failed with HTTP $code"
+            exit 1
+          fi
