@@ -134,7 +134,7 @@ Either the watcher never started (the `Mods/<appId>/` folder must exist before f
 
 ## The game freezes when the app opens
 
-Something used `await` on a promise the host settles later, usually `await fetch(...)`. Jint blocks the main thread inside `await`. Use `.then()` / `.catch()`. Sideload logs a warning at load when it sees the pattern.
+On Sideload 1.37 and older, something used `await` on a promise the host settles later, usually `await fetch(...)`. Those versions block the main thread inside `await`. Update Sideload to 1.38.0 or newer, or use `.then()` / `.catch()`.
 
 ## `s1.call` returns an empty string
 

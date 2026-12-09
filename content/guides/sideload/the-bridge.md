@@ -118,7 +118,7 @@ Apps.Register("mystash", "MyMod.Assets.mystash")
 - Limits: 10 s timeout, 4 MB response, 8 requests in flight.
 - A blocked request rejects with the exact `AllowHost` call that is missing.
 
-Never `await` a fetch. It blocks the thread that delivers the answer and freezes the game. Use `.then()` and `.catch()`:
+`await fetch(...)` works since Sideload 1.38.0. Older versions froze the game on it, so a page that must run there uses `.then()` and `.catch()`:
 
 ```js
 fetch('https://api.example.com/status')
