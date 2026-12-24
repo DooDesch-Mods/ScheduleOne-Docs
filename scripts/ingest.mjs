@@ -44,12 +44,13 @@ const SKIP = new Set(['ScheduleOne-Docs']);
 // publish the same types twice, under the wrong mod, at whatever version the example was last updated to.
 const EXAMPLE_TOPIC = 'example';
 
-/** Nexus Mods page ids (nexusmods.com/schedule1/mods/<id>) by Thunderstore package name. A mod without an entry has no Nexus page. */
+/** Nexus Mods page ids (nexusmods.com/schedule1/mods/<id>) by Thunderstore package name. A mod without an entry takes the id from its README's download line. */
 const NEXUS_IDS = {
   RVRepairVan: 280, Siesta: 2210, Inkorporated: 2214, Snitch: 2222, SideHustle: 2232, Inkubator: 2233,
   Hotline: 2239, TightBeam: 2255, Personnel: 2275, Personify: 2276, PropHunt: 2283, Sideload: 2360,
   WhatsDab: 2361, Yoink: 2377, Hash: 2408, Polyfill: 2452, Reflash: 2879, Yesla: 2880, Chassis: 2918,
   Rollin: 2927, LooseEnds: 2948, MarcosBodyshop: 2987, NPC_Cards: 3015, MapExpansions: 3033, Based: 3034,
+  ActuallyWorkingEmployees: 3063, Drip: 3434, WhiteChristmas: 3502, Clipwise: 3504, Filterwise: 3505, Orderwise: 3519,
 };
 
 // An API surface is found by convention. The map is only for repos that do not follow one.
@@ -494,7 +495,7 @@ function transformReadme(md, repo, ref, slug, guides) {
     if (!inFence) {
       if (!droppedTitle && /^#\s+/.test(line)) { droppedTitle = true; continue; }
       if (isBadgeRow(line)) continue;
-      if (/^\*\*\[.+\]\(.+\).*·/.test(line)) continue;                          // link row
+      if (/^\*\*(\[|Download:\*\*).+\]\(.+\).*·/.test(line)) continue;             // link row, the info box has Download
       if (/Need help or found a bug\?/.test(line)) continue;                      // the info box has Help
       if (new RegExp(`docs\\.doodesch\\.de/mods/${slug}/?\\)`).test(line) && /Documentation/.test(line)) continue;
     }
@@ -506,17 +507,19 @@ function transformReadme(md, repo, ref, slug, guides) {
     if (!found.has(heading)) console.warn(`  warning: ${slug} README has no section "${heading}", check COVERED_BY_GUIDE`);
   }
 
-  return absolutize(out.join('\n').replace(/^\n+/, ''), repo, ref);
+  const body = out.join('\n').replace(/^\n+/, '')
+    .replaceAll('](#use-as-a-dependency)', '](/using-a-mod-api/#depend-on-a-mod-instead-of-copying-its-code)');
+  return absolutize(body, repo, ref);
 }
 
 /** Links written for the repo view point at files, not at pages of this site. */
 function absolutize(md, repo, ref) {
   const blob = `https://github.com/${repo}/blob/${ref}/`;
   const raw = `https://raw.githubusercontent.com/${repo}/${ref}/`;
-  const local = (t) => !/^(https?:|\/\/|\/mods\/|#|mailto:|data:)/.test(t);
+  const local = (t) => !/^(https?:|\/\/|\/mods\/|\/using-a-mod-api\/|#|mailto:|data:)/.test(t);
 
-  // Code is left alone: `<script src="app.js">` in an example is not a link of the README.
-  return md.split(/(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$|`[^`\n]+`)/m).map((part, i) => (i % 2 ? part : part
+  // Code blocks are left alone: `<script src="app.js">` in an example is not a link of the README.
+  return md.split(/(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$)/m).map((part, i) => (i % 2 ? part : part
     .replace(/!\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g, (m, alt, target, rest) =>
       local(target) ? `![${alt}](${raw}${target.replace(/^\.\//, '')}${rest})` : m)
     .replace(/(?<!!)\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g, (m, text, target, rest) =>
@@ -640,6 +643,10 @@ function buildMod(repo, examples) {
   // Overview
   const readme = readFile(repo.full_name, ref, 'README.md', paths);
   if (!readme) throw new Error(`${repo.full_name} has no README.md, so there is nothing to show as an overview`);
+  if (!mod.nexus) {
+    const id = readme.match(/^\*\*Download:\*\*.*?nexusmods\.com\/schedule1\/mods\/(\d+)/m)?.[1];
+    if (id) mod.nexus = `https://www.nexusmods.com/schedule1/mods/${id}`;
+  }
   const front = [
     '---',
     `title: ${yaml(mod.name)}`,
