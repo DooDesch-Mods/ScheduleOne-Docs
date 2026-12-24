@@ -56,6 +56,31 @@ const NEXUS_IDS = {
 // An API surface is found by convention. The map is only for repos that do not follow one.
 const API_OVERRIDES = {};
 
+/**
+ * Wrong statements in a released file, by repo and tag. A tag cannot be edited, so the page shows the corrected text
+ * until the next release. The same correction belongs on the mod's main branch: an entry only applies to its own
+ * tag, so the next release is shown as written and the entry can be deleted.
+ */
+const CORRECTIONS = {
+  // The Calls API is in Sideload.dll since 1.38.2. Its comment names a version that was never released.
+  'DooDesch-Mods/ScheduleOne-Sideload@v1.38.4': {
+    'Sideload.Api/Sideload.cs': [
+      ['Needs Sideload 1.39.0; against an older host <see cref="Available"/> is false and nothing rings.',
+        'Needs Sideload 1.38.2, or 1.38.4 on game 0.4.8. Before 1.38.2 <see cref="Available"/> is false and nothing rings.'],
+    ],
+  },
+  // Every game builds an NPC's look from its own packs, and different packs break the NPCs on the client.
+  'DooDesch-Mods/ScheduleOne-Personnel@v2.9.9': {
+    'README.md': [
+      ["so the game's own pipeline renders, saves and networks them like", "so the game's own pipeline renders them like"],
+      ['Custom PNG layers are referenced', "Every player's game builds"],
+      ['by resource-path string - clients need Personnel and the same pack to render them; others simply',
+        'the look, custom PNG layers included, from its own copy of the pack, so all players need the same packs.'],
+      ["don't show that layer (no desync, no crash).", 'With different packs, NPCs and the items they hold break on the joining player.'],
+    ],
+  },
+};
+
 // Public API types that live outside the conventional folder. Added when the file exists at the ref being read.
 // SideHustle hands `MultiplayerInfo` to every gamemode through `LaunchContext.Multiplayer`, so a reference
 // without it cannot answer how a gamemode reads its host settings.
@@ -86,7 +111,20 @@ function gh(path, jq) {
  */
 function readFile(repo, ref, path, paths) {
   if (paths && !paths.includes(path)) return null;
+  return correct(repo, ref, path, fetchFile(repo, ref, path));
+}
 
+/** Applies CORRECTIONS. A text that is not there means the entry is wrong, which must not pass silently. */
+function correct(repo, ref, path, text) {
+  for (const [from, to] of CORRECTIONS[`${repo}@${ref}`]?.[path] ?? []) {
+    if (!text.includes(from)) throw new Error(`CORRECTIONS: ${repo}@${ref} ${path} does not contain "${from}"`);
+    text = text.replaceAll(from, () => to);
+  }
+  return text;
+}
+
+/** The file as released, from the cache when the ref is a tag. */
+function fetchFile(repo, ref, path) {
   const key = join(CACHE, repo.replace('/', '_'), ref.replace(/[^\w.-]/g, '_'), path.replace(/[\\/]/g, '_'));
   // Only a tag is safe to keep. A mod with no release yet is read from a branch, and caching that would
   // freeze its docs at whatever the branch said the first time anyone built the site.
@@ -847,5 +885,10 @@ writeFileSync(join(GENERATED, 'sidebar.json'), JSON.stringify({
 }, null, 2));
 writeFileSync(join(GENERATED, 'ingest.json'),
   JSON.stringify({ generatedAt: new Date().toISOString(), org: ORG, topic: TOPIC, mods }, null, 2));
+
+const current = new Set(mods.map((m) => `${m.repo}@${m.ref}`));
+for (const key of ONLY.length ? [] : Object.keys(CORRECTIONS)) {
+  if (!current.has(key)) console.warn(`  warning: CORRECTIONS for ${key} no longer apply, delete the entry`);
+}
 
 console.log(`ingest: ${mods.length} mods, ${withApi.length} with an API reference, ${((Date.now() - started) / 1000).toFixed(1)}s`);
