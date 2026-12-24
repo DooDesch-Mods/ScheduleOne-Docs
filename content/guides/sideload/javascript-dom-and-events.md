@@ -12,14 +12,16 @@ Look up what JavaScript a Sideload page can use. The engine is Jint with every e
 
 ## Globals
 
-`document`, `s1`, `console`, `fetch`, `Promise`, `FormData`, `setTimeout`, `setInterval`, `clearTimeout`,
+`document`, `s1`, `console`, `fetch`, `Promise`, `FormData`, `t`, `navigator`, `setTimeout`, `setInterval`, `clearTimeout`,
 `clearInterval`, `requestAnimationFrame`, `cancelAnimationFrame`, `devicePixelRatio`, `addEventListener`,
 `removeEventListener`, `localStorage`, `sessionStorage`, and `window`, `self` and `globalThis`, which are all
 three the global object itself.
 
 `localStorage` and `sessionStorage` use the same store as `s1.storage`. Timers run on the Unity main thread and never race with your C#.
 
-There is no `navigator` and there is no file access. The element wrapper has
+`t("English text", ...args)` returns the translation from the bundle's `Localization/<code>.json` or the English text, with `{0}` replaced by the first argument. A page that declares its own `t` replaces it. `navigator` holds `language`, `languages`, `userAgent` and `onLine`, and `languagechange` fires on `window`.
+
+There is no file access. The element wrapper has
 under seventy members against a browser's three hundred. `dataset`, `scrollTop`, `offsetWidth`,
 `insertAdjacentHTML`, `append` and `prepend` are among the ones missing. A missing member returns nothing and does not throw, so a bad call fails silently. The browser preview names such calls - see [Dev loop and testing](/mods/sideload/guides/dev-loop-and-testing/).
 
