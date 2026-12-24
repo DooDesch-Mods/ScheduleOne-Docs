@@ -13,6 +13,19 @@ Find your symptom below. Check `Schedule I/MelonLoader/Latest.log` first: it lis
 - The log shows the mod failed to load. The error line under it names the cause.
 - MelonLoader is older than 0.7.3. Update it.
 
+## A mod is missing on Thunderstore
+
+Sideload, Personnel, SideHustle or Personify is gone from Thunderstore, r2modman or Gale cannot install Based or another mod, or a dependency is missing.
+
+Thunderstore keeps flagging my mods on updates, and I have to file a support ticket every time. Download the missing mod from Nexus Mods or GitHub and put the DLL straight into the `Mods` folder of your profile.
+
+| Mod | Nexus Mods | GitHub |
+| --- | --- | --- |
+| Sideload | [Download](https://www.nexusmods.com/schedule1/mods/2360) | [Releases](https://github.com/DooDesch-Mods/ScheduleOne-Sideload/releases/latest) |
+| Personnel | [Download](https://www.nexusmods.com/schedule1/mods/2275) | [Releases](https://github.com/DooDesch-Mods/ScheduleOne-Personnel/releases/latest) |
+| SideHustle | [Download](https://www.nexusmods.com/schedule1/mods/2232) | [Releases](https://github.com/DooDesch-Mods/ScheduleOne-SideHustle/releases/latest) |
+| Personify | [Download](https://www.nexusmods.com/schedule1/mods/2276) | [Releases](https://github.com/DooDesch-Mods/ScheduleOne-Personify/releases/latest) |
+
 ## The game crashes or does not start
 
 Find the mod by halving:
