@@ -40,7 +40,7 @@ The PNG is a full UV-space texture. Align it to the target UV. See [Custom PNG l
 
 ## Another player does not see the custom art
 
-That player needs Personnel and the same pack. See [Multiplayer and saves](/mods/personnel/guides/multiplayer-and-saves/).
+Their copy of the pack lacks the PNG. Give that player the same pack as the host. See [Multiplayer and saves](/mods/personnel/guides/multiplayer-and-saves/).
 
 ## The example pack does not appear
 

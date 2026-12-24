@@ -28,7 +28,7 @@ The PNG has an opaque background. Export RGBA with a transparent background and 
 
 ## Other players cannot see my tattoo
 
-They need Inkorporated and the same pack. The game syncs the path, and a client without the content cannot render it. See [Multiplayer, saves and NPCs](/mods/inkorporated/guides/multiplayer-saves-and-npcs/).
+They need Inkorporated and the same pack. The game sends only the tattoo's id, not the PNG. See [Multiplayer, saves and NPCs](/mods/inkorporated/guides/multiplayer-saves-and-npcs/).
 
 ## My mod cannot find Inkorporated or fails to load
 
