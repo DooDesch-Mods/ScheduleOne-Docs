@@ -10,7 +10,7 @@ Drive the player's flashlight from your mod. Every call does nothing when TightB
 
 ## Steps
 
-1. Copy [the shim file](/mods/tightbeam/guides/the-beam-shim/) (`TightBeam.cs`, namespace `TightBeam.Api`) into your project. It has no Unity references and compiles into your DLL. You can reference `TightBeam.Api.dll` instead.
+1. Copy [`TightBeam.cs`](https://github.com/DooDesch-Mods/ScheduleOne-TightBeam/blob/main/TightBeam.Api/TightBeam.cs) (namespace `TightBeam.Api`) into your project. It has no Unity references and compiles into your DLL. You can reference `TightBeam.Api.dll` instead.
 
 2. Call the API from the Unity main thread.
 
@@ -34,7 +34,7 @@ Drive the player's flashlight from your mod. Every call does nothing when TightB
 
 4. Always release the override. Then the beam returns to the player's own settings.
 
-Calls made before TightBeam is ready are queued and run when it binds. Load order does not matter.
+Calls made before TightBeam is ready are queued, except `BeginOverride`: start an override while the game runs, not at mod load.
 
 ## Check it works
 
@@ -48,7 +48,8 @@ Install TightBeam, load a save and run your code. The beam blinks, flickers or c
 | `bool Beam.IsOn` | The flashlight is on. |
 | `float Beam.Intensity` / `Range` / `SpotAngle` | Current composited values. |
 | `Beam.GetColor(out r, out g, out b, out a)` | Current colour, floats 0..1. |
-| `event Action<bool> Beam.OnToggled` | Fires when the flashlight goes on or off, by key or by any mod. |
+| `Beam.TryGetPose(out BeamPose)` | Where the light is, where it points and how bright it is (2.3+). |
+| `event Action<bool> Beam.OnToggled` | Fires when the flashlight goes on or off, by key or by any mod. Read `Beam.Available` once after you subscribe: subscribing alone does not connect to TightBeam. |
 
 ## Change the base beam
 
@@ -70,8 +71,20 @@ Install TightBeam, load a save and run your code. The beam blinks, flickers or c
 | `Beam.StopFlicker()` | Stop the flicker. |
 | `Beam.Pulse(float amplitude01, float periodSeconds, float durationSeconds)` | Sine pulse of the brightness. Use `float.PositiveInfinity` to pulse until stopped. |
 | `Beam.StopPulse()` | Stop the pulse. |
-| `Beam.SetTemporaryIntensity(float value, float seconds, float fadeSeconds = 0.25f)` | Brightness override that restores after `seconds`. |
-| `Beam.SetTemporaryColor(float r, float g, float b, float seconds, float a = 1, float fadeSeconds = 0.25f)` | Colour override that restores after `seconds`. |
+| `Beam.SetTemporaryIntensity(float value, float seconds)` | Brightness override that restores after `seconds`. |
+| `Beam.SetTemporaryColor(float r, float g, float b, float seconds, float a = 1)` | Colour override that restores after `seconds`. |
+
+## Electrical faults
+
+Needs TightBeam 2.3+. Other players see these too.
+
+| Member | What it does |
+|---|---|
+| `Beam.Sag(float strength01)` | The light dips, as if the power drops. |
+| `Beam.Surge(float strength01)` | The light flares up. |
+| `Beam.Cut(float seconds)` | The light goes dark. `float.PositiveInfinity` keeps it dark until `Restrike`. The player can hit it back on. |
+| `Beam.Restrike()` | Bring it back. |
+| `Beam.IsCut` | The light is dark because of a `Cut`. |
 
 ## Scoped overrides
 
@@ -81,6 +94,7 @@ Install TightBeam, load a save and run your code. The beam blinks, flickers or c
 |---|---|
 | `.SetIntensity(float)` / `.SetRange(float)` / `.SetSpotAngle(float)` / `.SetColor(r, g, b, a = 1)` | Hold that field. Chainable. |
 | `.ClearIntensity()` / `.ClearRange()` / `.ClearSpotAngle()` / `.ClearColor()` | Release one field. |
+| `.SetAir(float v01)` / `.SetInterference(float v01)` | Thicken the air in the beam, or disturb the light (2.3+). `.ClearAir()` and `.ClearInterference()` release them. |
 | `.Dispose()` | Release the whole override. |
 
 ## Read other players' beams
@@ -89,7 +103,7 @@ Needs ABI 2. Players are identified by SteamID64, the same value as `Player.Play
 
 | Member | What it gives you |
 |---|---|
-| `Beam.AbiVersion` | `0` without TightBeam, `1` for a local-only host, `2` when the members below work. |
+| `Beam.AbiVersion` | `0` without TightBeam, `2` or higher when the members below work, `3` with faults and `TryGetPose`. |
 | `Beam.IsMultiplayer` | `true` with at least one other player. |
 | `Beam.LocalSteamId` | Your own id, or `0` if not yet known. |
 | `Beam.RemoteIds` | Every tracked remote player. Never null. |
@@ -114,10 +128,9 @@ There are no remote setters. Each player owns their own beam. To change what oth
 
 - Call every method on the Unity main thread.
 - Use a stable, unique `ownerId` and always release it.
-- The API is additive-only (current ABI 2). An older shim works with a newer host. A newer shim reports nothing for members an older host lacks.
+- An older copy of `TightBeam.cs` works with a newer TightBeam. Members that the installed TightBeam lacks do nothing.
 
 ## Next
 
-- [The shim file](/mods/tightbeam/guides/the-beam-shim/)
 - [Multiplayer](/mods/tightbeam/guides/multiplayer/)
 - [API reference](/mods/tightbeam/api/)

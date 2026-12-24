@@ -17,8 +17,23 @@ Look up TightBeam settings. They are in `UserData/MelonPreferences.cfg` under `[
 | `AngleWide` / `AngleNarrow` | `66` / `16` | Cone angle in degrees at each focus extreme. |
 | `ColorHex` | `#E6F2FF` | Beam colour (cool white). |
 | `CastShadows` | `true` | Walls block the beam. Turn off on weak machines. |
+| `FocusSensitivity` | `0.08` | Focus change per wheel notch. |
+| `FocusEaseTau` | `0.05` | How smoothly the beam follows a scroll. Higher is smoother. |
+| `InvertFocusScroll` | `false` | Flip the scroll direction. |
 
-The same section has more settings for the focus feel: sensitivity, easing and flick threshold.
+## Look and sound
+
+| Setting | Default | What it does |
+|---|---|---|
+| `PhoneInHand` | `true` | Hold the phone up while its light is on and your hands are free. |
+| `TorchItem` | `true` | Give the Flashlight item its own beam. |
+| `LensPattern` | `true` | Lens pattern in the light. |
+| `BeamSway` | `true` | The beam trails your view and bobs while you walk. |
+| `AirQuality` | `2` | Visible beam in the air: `0` off, `1` light on the graphics card, `2` full. |
+| `AirStrength` | `1` | How visible the beam and the dust are, from `0` to `3`. |
+| `Dust` | `true` | Dust drifting through the beam. |
+| `Sounds` | `true` | Clicks, crackles and hits. They follow the game's effects volume. |
+| `HitToFix` | `true` | Your flashlight key hits the light while another mod makes it fail. |
 
 ## Co-op
 

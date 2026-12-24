@@ -1,6 +1,6 @@
 ---
 title: Pack format reference
-description: Look up every manifest.json field of a Personnel NPC pack, from appearance to schedule and economy roles.
+description: Look up the manifest.json fields of a Personnel NPC pack, from appearance to schedule and economy roles.
 sidebar:
   order: 2
 ---
@@ -13,7 +13,7 @@ Schedule I/UserData/Personnel/Packs/<PackName>/
 └── *.png              (optional custom layers, referenced by the manifest)
 ```
 
-Needs Personnel 2.0+ for `autoRegister`, `spawn`, `schedule` and economy roles. Needs Personnel 2.3+ (`schemaVersion` 3) for `supplier`, `portrait` and `lines`.
+Needs Personnel 2.0+ for `autoRegister`, `spawn`, `schedule` and economy roles. Needs Personnel 2.3+ (`schemaVersion` 3) for `supplier`, `portrait` and `lines`. Needs Personnel 2.6+ (`schemaVersion` 4) for `replaces` and `voice`.
 
 ## manifest.json
 
@@ -21,7 +21,7 @@ Needs Personnel 2.0+ for `autoRegister`, `spawn`, `schedule` and economy roles. 
 {
   "name": "My Pack",
   "author": "you",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "autoRegister": true,
   "npcs": [
     {
@@ -98,6 +98,45 @@ Set `"autoRegister": true` at top level, or `"auto": true` inside one NPC's `spa
 - If a mod ships a compiled class for the same NPC id, the compiled one wins. The log says so.
 - The setting `EnableAutoRegister` turns auto-registration off globally.
 
+## Replace a town NPC
+
+Set `"replaces": "benji_coleman"` to change a vanilla NPC instead of adding a new one. It gets your look, clothing, voice and the values of its own role, and keeps its name, routine, home, contacts and save data.
+
+- `name`, `spawn`, `schedule` and `relationships` are ignored.
+- It works for customers, dealers, suppliers, police and townsfolk, not for story NPCs. The role in your entry must match.
+- If two packs replace the same NPC, the first pack in folder order wins and the log names the other.
+- Without the pack, the NPC is back to normal.
+
+## appearance
+
+Design the look in [Personify](https://www.nexusmods.com/schedule1/mods/2276) and export it. Besides the fields in the example it writes:
+
+| Key | Meaning |
+|-----|---------|
+| `eyebrowScale`, `eyebrowThickness`, `eyebrowRestingHeight`, `eyebrowRestingAngle` | Eyebrow shape. |
+| `leftEyeLidColor`, `rightEyeLidColor` | Eyelid colours. |
+| `eyeballMaterial`, `pupilDilation` | Eyeball material and pupil size. |
+| `distortion` | Bone name to `scaleX`, `scaleY`, `scaleZ` and `hide`, for extreme body shapes. |
+
+## behavior
+
+| Key | Meaning |
+|-----|---------|
+| `aggression` | How easily the NPC fights back, 0 to 1. |
+| `maxHealth`, `scale` | Health and body size. |
+| `hostile` | `true`: attacks every player it sees within 25 m (2.7+). |
+| `weapon` | `fists` (default), `baton`, `brokenbottle`, `knife`, `m1911`, `m1911_gold`, `pumpshotgun`, `revolver`, `taser` or an `Avatar/Equippables/...` path. |
+
+## voice
+
+`"voice": { "from": "benji_coleman", "pitch": 1.1 }` uses the voice of that vanilla NPC. `pitch` is 0.1 to 4.
+
+## inventory
+
+- `cash`: `min` and `max` of the money the NPC carries.
+- `items`: item ids, or `{ "id": "baggie", "quantity": 2 }` for more than one.
+- `clearEachNight`: empty the inventory every night.
+
 ## spawn
 
 | Key | Meaning |
@@ -134,7 +173,7 @@ An array of actions. `type` decides the other fields. Times are `"HH:MM"` string
 
 ## Console commands for coordinates
 
-Needs Personnel 2.1+. Enable "Console enabled" in Settings and press the backtick key. Each result goes to your clipboard and to `MelonLoader/Latest.log`.
+Enable "Console enabled" in Settings and press the backtick key. Each result goes to your clipboard and to `MelonLoader/Latest.log`.
 
 | Command | Result |
 |---------|--------|
@@ -145,10 +184,9 @@ Needs Personnel 2.1+. Enable "Console enabled" in Settings and press the backtic
 | `personnel route show` | Prints the collected steps, ready to paste into `"schedule": [ ... ]` |
 | `personnel route clear` | Starts a new route |
 | `personnel npcs [filter]` | Loaded definitions, and where the physical ones are now |
+| `personnel help` | All commands, also the ones for NPC cards |
 
 Vanilla `teleport <property|npc id>` moves you fast, for example `teleport rv` or `teleport jessi_waters`.
-
-Without Personnel 2.1: run `save` in the console, then read `Position` from `%USERPROFILE%\AppData\LocalLow\TVGS\Schedule I\Saves\<SteamID>\SaveGame_1\Players\Player_0\Player.json`.
 
 ## Roles: customer, dealer, supplier and police
 

@@ -1,64 +1,194 @@
 ---
 title: Render a page in your own panel
-description: Mount a Sideload page in any RectTransform, such as a menu column or a machine panel.
+description: Mount an HTML page outside the phone, in a menu, on a machine panel or above a world object.
 sidebar:
   order: 5
 ---
 
-Render a page where there is no phone: a main menu column, a machine panel or a wall board. A surface uses the same renderer, CSS subset and `s1.call` / `s1.on` channel as a phone app.
+Draw an HTML page anywhere outside the phone: a menu column, a machine panel, a label above an object. `Surfaces.Mount` takes a `RectTransform` and renders your page into it. CSS, JavaScript and `s1.call` / `s1.on` work as in a phone app.
 
-**You need:** Sideload 1.13.0+, a bundle with `LogicalName` resources (see [Build your first app](/mods/sideload/guides/your-first-app/)), and a `RectTransform` to draw into.
+**You need:** Sideload 1.13+, a bundle with `LogicalName` resources (see [Build your first app](/mods/sideload/guides/your-first-app/)), and references to `UnityEngine.CoreModule`, `UnityEngine.UIModule` and `UnityEngine.UI`.
 
-A surface has no home-screen icon, no turnable orientation, no badge and no notifications. For those, register an app.
+A surface has no icon, badge, notification or rotation. For those, register an app.
 
 ## Steps
 
-1. Mount the page.
+1. Create a canvas with a panel, and mount the page into the panel.
 
    ```csharp
    using Sideload.Api;
+   using UnityEngine;
+   using UnityEngine.UI;
 
-   Surfaces.Mount(myPanel, "sidehustle-menu", "SideHustle.Assets.menu")
-           .OnCall("menu.state", _ => StateJson())
-           .Emit("ready");
+   internal static class MachinePanel
+   {
+       private const string Id = "mymod-machine";
+       private static GameObject _root;
+       private static SurfaceHandle _page;
+
+       internal static void Show()
+       {
+           if (Surfaces.IsMounted(Id)) return;
+           Hide();
+
+           _root = new GameObject("MyMod_MachinePanel");
+
+           var canvas = _root.AddComponent<Canvas>();
+           canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+           canvas.sortingOrder = 100;
+           _root.AddComponent<CanvasScaler>();
+           _root.AddComponent<GraphicRaycaster>();   // only for pages the player clicks
+
+           var panel = new GameObject("panel").AddComponent<RectTransform>();
+           panel.SetParent(_root.transform, false);
+           panel.sizeDelta = new Vector2(600f, 400f);   // centered, 600 x 400
+
+           _page = Surfaces.Mount(panel, Id, "MyMod.Assets.machine")
+               .OnCall("machine.state", _ => "running");
+       }
+
+       internal static void Hide()
+       {
+           Surfaces.Unmount(Id);
+           if (_root != null) UnityEngine.Object.Destroy(_root);
+           _root = null;
+       }
+   }
    ```
 
    | Argument | Meaning |
    |---|---|
-   | `hostRect` | Your `UnityEngine.RectTransform`. Typed `object` so the shim compiles without a Unity reference. Pass the RectTransform directly. |
-   | `id` | Unique across apps and surfaces. It is also the folder under `Mods/` that overrides the bundle. |
-   | `bundlePrefix` | Embedded-resource prefix of your web files. |
+   | `hostRect` | Your `RectTransform`. Its type is `object` so that the shim needs no Unity reference. |
+   | `id` | Unique across apps and surfaces. Mounting the same id again replaces the old surface. |
+   | `bundlePrefix` | The `LogicalName` prefix of your web files. |
    | `designShortSide` | Default 0. See step 2. |
-   | `hostAssembly` | Assembly that holds the bundle. Defaults to the caller's. |
+   | `hostAssembly` | The assembly with the bundle. Defaults to the caller's. |
 
-   `Mount` returns a `SurfaceHandle` with chainable `OnCall`, `Emit`, `AllowHost` and `Unmount`.
+   `Mount` returns a `SurfaceHandle` with `OnCall`, `Emit`, `AllowHost`, `Image` (1.32+) and `Unmount`.
 
-2. Choose `designShortSide`. A wrong value makes everything the wrong size.
-   - `0` maps one CSS pixel to one device unit. Use it for a panel that uGUI has already laid out.
-   - A number such as `400` scales the page against that width. A phone-app stylesheet then renders unchanged.
+2. Choose `designShortSide`.
+   - `0`: one CSS pixel is one canvas unit. Use it for a panel with a fixed size.
+   - A number such as `400`: the panel's short side is always that many CSS pixels, and the page scales with the panel. Use `400` to reuse a phone app's stylesheet.
 
-3. Remount when the panel is rebuilt. A surface ends when its `RectTransform` is destroyed, so a scene reload needs nothing else.
+3. Mount again after a scene load. A surface ends when its `RectTransform` is destroyed. `Surfaces.IsMounted(id)` is false from then on, so the check in `Show` is enough.
+
+4. Handle a missing or old Sideload. `Surfaces.Available` is false there, and `Mount` returns a handle whose calls do nothing. Unlike `Apps.Register`, a mount is not queued, so do not mount in `OnInitializeMelon`.
+
+A panel the player clicks also needs a free cursor. Sideload does not unlock the cursor or stop the player from moving; your mod does.
+
+## Follow a world object
+
+To pin UI to an object in the world, cover the whole screen with one surface and move an element inside the page.
+
+Do not move the mounted `RectTransform` itself. The page is clipped to where the panel was when it was last laid out, and moving the panel does not lay it out again. The contents get cut off as soon as the panel leaves that spot.
+
+1. Mount one transparent page over the full screen. Leave out the `GraphicRaycaster` if nobody clicks it.
 
    ```csharp
-   if (!Surfaces.IsMounted("sidehustle-menu")) Mount();
+   using System.Globalization;
+   using Sideload.Api;
+   using UnityEngine;
+
+   internal static class WorldLabel
+   {
+       private const string Id = "mymod-label";
+       private static GameObject _root;
+       private static SurfaceHandle _page;
+       private static string _last;
+
+       internal static void Show()
+       {
+           if (Surfaces.IsMounted(Id)) return;
+           if (_root != null) UnityEngine.Object.Destroy(_root);
+
+           _root = new GameObject("MyMod_WorldLabel");
+           var canvas = _root.AddComponent<Canvas>();
+           canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+           var screen = new GameObject("screen").AddComponent<RectTransform>();
+           screen.SetParent(_root.transform, false);
+           screen.anchorMin = Vector2.zero;
+           screen.anchorMax = Vector2.one;
+           screen.offsetMin = Vector2.zero;
+           screen.offsetMax = Vector2.zero;
+
+           _last = null;
+           _page = Surfaces.Mount(screen, Id, "MyMod.Assets.label");
+       }
+
+       // Call from OnLateUpdate, after the camera has moved.
+       internal static void Follow(Transform target)
+       {
+           Camera camera = Camera.main;
+           if (_page == null || camera == null || target == null) return;
+
+           Vector3 p = camera.WorldToScreenPoint(target.position + Vector3.up * 0.5f);
+
+           // z < 0 is behind the camera. Unity counts y from the bottom, the page from the top.
+           string at = p.z < 0f
+               ? "hide"
+               : string.Format(CultureInfo.InvariantCulture, "{0:0.0},{1:0.0}", p.x, Screen.height - p.y);
+
+           if (at == _last) return;
+           _last = at;
+           _page.Emit("label.at", at);
+       }
+   }
    ```
 
-4. Keep a fallback for hosts without surfaces. `Surfaces.Available` is false on Sideload 1.12.0 and older, and `Mount` then returns a handle whose calls do nothing.
+2. Give the label a fixed width in the page, and start it off screen.
 
-   ```csharp
-   if (Surfaces.Available) MountThePage();
-   else BuildTheOldPanel();
+   ```html
+   <link rel="stylesheet" href="app.css">
+   <div class="label" id="label">Mixing station</div>
+   <script src="app.js"></script>
    ```
+
+   ```css
+   body { height: 100%; font-family: game-ui; color: #ECEDF1; }
+
+   .label {
+     position: absolute; left: 0; top: 0;
+     width: 200px; height: 36px;
+     justify-content: center;
+     text-align: center;
+     border-radius: 8px;
+     background: #14161C;
+     transform: translate(-1000px, 0px);
+   }
+   ```
+
+3. Move it with `transform`. That repaints one box and never lays the page out again.
+
+   ```js
+   const label = document.getElementById('label');
+
+   s1.on('label.at', (at) => {
+     if (at === 'hide') { label.style.transform = 'translate(-1000px, 0px)'; return; }
+     const [x, y] = at.split(',').map(Number);
+     label.style.transform = 'translate(' + (x - 100) + 'px, ' + (y - 36) + 'px)';
+   });
+   ```
+
+   `100` is half the label's width and `36` its height, so the label sits centered above the point. Percentages do not work in `translate`.
+
+`designShortSide` stays 0 here, so one CSS pixel is one screen pixel and the numbers from `WorldToScreenPoint` fit without scaling. For several objects, send one string with all positions and keep one element per object.
 
 ## Check it works
 
-The page draws inside the panel at the size you expect. `Surfaces.IsMounted(id)` returns true. It returns false once the panel is destroyed.
+`MelonLoader/Latest.log` says `surface mounted: <id> from <your mod>`, and `Surfaces.IsMounted(id)` returns true.
+
+| What you see | Cause |
+|---|---|
+| `the mount target is not a live RectTransform` in the log | You passed a `Transform` or a `GameObject`, or the panel is already destroyed. |
+| Nothing draws and there is no log line | Sideload is missing or older than 1.13. Check `Surfaces.Available`. |
+| The page draws but ignores clicks | The canvas has no `GraphicRaycaster`, or the cursor is locked. |
+| Contents are cut off after the panel moved | See [Follow a world object](#follow-a-world-object). |
 
 ![A Sideload page mounted on a 600x400 panel over the game, drawn by the sideloadsurface 600 400 command](/img/guides/sideload/surface-panel.webp)
 
 ## Next
 
-- [The bridge](/mods/sideload/guides/the-bridge/) - `s1.call`, `Emit`, storage and `fetch` work the same on a surface.
-- [CSS and layout](/mods/sideload/guides/css-and-layout/)
-- [Companion seam](/mods/sideload/guides/companion-seam/)
+- [Call C# from the page and back](/mods/sideload/guides/the-bridge/)
+- [CSS and layout reference](/mods/sideload/guides/css-and-layout/)
 - [API reference](/mods/sideload/api/)

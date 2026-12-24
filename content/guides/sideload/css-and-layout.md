@@ -4,103 +4,21 @@ description: "Look up which CSS properties, units, selectors and layout rules th
 sidebar:
   order: 10
 ---
-Look up what CSS works in a Sideload page. A declaration the engine cannot use is parsed and dropped. Your rule still loads and that one declaration does nothing.
+Look up what CSS works in a Sideload page. The engine drops a declaration it cannot use and names it in the log, once per app. The rest of the rule still applies.
 
-Read the log first. Sideload names every rule it could not use, once per app, with the lost value:
-
-- a property with no case at all: `backdrop-filter`, `background-size`, `animation`
-- a value the parsers cannot read (the declaration is dropped)
-- a value they read and the layout ignores: `display: list-item`, `outline: auto`, `resize: vertical`
-- a selector the DOM library rejected (the whole rule is dropped)
-- a `@media` block no orientation can satisfy, and `@keyframes` and `@import` (skipped whole)
-
-Design for **733 x 400 CSS pixels landscape** and **400 x 733 portrait**. The short side is always 400 CSS px.
-
-## Supported
-
-**Box:** `display` (`flex`, `inline-flex`, `block`, `inline-block`, `grid`, `list-item`, `none`), `width`, `height`, `min-width`,
-`min-height`, `max-width`, `max-height`, `padding`, `margin`, `border`, `border-width`, `border-color`,
-`border-radius` and every per-side and per-corner longhand, `position: absolute`/`relative`/`static`, `top`,
-`right`, `bottom`, `left`, `inset`, `overflow`, `overflow-x`, `overflow-y`, `opacity`, `z-index`.
-
-- Every box is a flex container underneath. A box shrinks its children only if it says `display: flex` (or `flex-direction`, `flex-wrap`, `flex-flow`). Anything else overflows like a block.
-- `z-index` needs a positioned box. On `position: static` it is reported and ignored. Boxes without it paint in document order.
-- `position: fixed` is a top layer. The box is measured against the whole phone screen, drawn over everything and takes clicks and the wheel. Write it anywhere in the page, even inside a scrolling list. Use it for confirm dialogs.
-
-**Grid:** `grid-template-columns`, `grid-template-rows`, `grid-template-areas`, `grid-template`, `grid-auto-flow`,
-`grid-auto-columns`, `grid-auto-rows`, `grid-column`, `grid-row` and their `-start`/`-end` longhands, `grid-area`,
-`justify-items`, `justify-self`, `place-items`, `place-self`. `fr`, `repeat()` with `auto-fill` and `auto-fit`,
-`minmax()`, `min-content` and `max-content` are read.
-
-**Flex:** `flex`, `flex-grow`, `flex-shrink`, `flex-basis`, `flex-direction`, `flex-wrap`, `flex-flow`,
-`justify-content`, `align-items` (including `baseline`), `align-self`, `align-content`, `gap`, `row-gap`,
-`column-gap`.
-
-**Paint:** `background`, `background-color`, `background-image` **for gradients only**, `linear-gradient()` with
-exactly two colour stops and an optional leading angle, `box-shadow` (outer only), `color`, `outline` with
-`outline-width`, `outline-color` and `outline-offset`.
-
-- `outline` draws a ring outside the box without moving it. `outline-style: none` or `hidden` turns it off. Any other style draws the same solid ring.
-- Colours: `#rgb`, `#rrggbb`, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklch()`, `oklab()`, `lab()`, `lch()`, `color-mix()` and `currentColor`.
-
-**Text:** `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, the `font` shorthand,
-`text-align`, `text-decoration`, `text-transform`, `white-space` (`nowrap`, `pre`, `pre-wrap`),
-`text-overflow: ellipsis`, `letter-spacing`, `word-break`, `overflow-wrap`, `word-wrap`, `vertical-align`
-(`top`, `middle`, `bottom`, `baseline`), `tab-size`, `-s1-mono-advance`.
-
-- `font-family: monospace` builds a monospaced face from the player's own font. It tries Consolas, Cascadia Mono, Lucida Console, Courier New and DejaVu Sans Mono in that order and logs the pick. If none exists, it falls back to the game's pixel face.
-- `pre` and `pre-wrap` keep runs of spaces. `-s1-mono-advance: 7px` gives every glyph the same advance. Use both for aligned columns.
-- `pre` also marks a block as text. A block holding only coloured spans then compiles to one text object. Without it the spans become full-width boxes that stack down the page.
-
-**Lists:** `list-style-type` takes `disc`, `circle`, `square`, `decimal` and `none`. `start` on an `<ol>` sets the first number.
-
-**Interaction:** `pointer-events: none` removes a box from hit testing. `touch-action: none` stops the scroll area above from stealing a drag, which a pannable map needs.
-
-**Caret and ghost text:** `caret-color` and `-s1-caret-width` style the cursor in a text field. `-s1-ghost-color` styles the `data-ghost` text. See [Phone Integration](/mods/sideload/guides/phone-integration/).
-
-**Motion:** `transform` (translate, scale, rotate), `transition`, `transition-duration`, `transition-delay`,
-`transition-timing-function`, `transition-property`. Transitions run on `opacity`, `color`,
-`background-color`, `border-color` and the transforms only. An interrupted tween continues from the frame on screen.
-
-**Other:** custom properties and `var()`, `!important`, inline `style` attributes, `inherit`, and `calc()`, `min()`, `max()`
-and `clamp()` nested in any order.
-
-**Units:** `px`, `%`, `em`, `rem`, `lh`, `rlh`, `ch`, `vh`, `vw`, `vmin`, `vmax` (`svh`/`lvh`/`dvh` read as `vh`), and `pt`, `pc`, `cm`, `mm`, `in` at 96 dpi.
-
-**Media queries** are evaluated. A width or height breakpoint resolves to the orientation it means on this screen: `(min-width: 640px)` **is** landscape. `hover`, `pointer` and the media types are answered. A query no orientation can satisfy is reported and dropped.
-
-## Not supported - say so rather than trying
-
-`box-sizing: content-box` (border-box is always in force), `align-content: stretch`, `float`,
-`display: inline`/`table`, `animation`/`@keyframes`, `visibility`, `background-image: url()`, `background-size`,
-`background-position`, `background-repeat`, `filter`, `backdrop-filter`, `text-indent`, `resize`,
-`font-variant-numeric`, and `subgrid`.
-
-`inset` box-shadow layers are skipped. The rest of the declaration still draws. These properties are accepted and do nothing, and the log does not report them: `cursor`,
-`user-select`, `will-change`, `scrollbar-width`, `-webkit-font-smoothing` and other compositor and
-touch-scroll hints.
-
-## Selectors
-
-Everything AngleSharp's `querySelectorAll` accepts: type, class, id, descendant, child, attribute, `:not`,
-`:nth-child`. The state pseudo-classes `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within` and
-`:disabled` work **only on the last compound**. In `.card:hover .title` the hover part is ignored and the rule always applies.
-
-Pseudo-elements: `::before` and `::after` with `content`, and `::placeholder` (also `::-webkit-input-placeholder`).
-
-State rules **repaint, they do not re-lay-out**. `:hover` changing `background`, `border-color` or `color` works. `:hover` changing `width`, `padding` or `display` does not. Styles written from script follow the same split - see [JavaScript, DOM and events](/mods/sideload/guides/javascript-dom-and-events/).
-
-Cascade order: `!important` > inline `style` > specificity > document order.
+Design for **733 x 400 CSS pixels in landscape** and **400 x 733 in portrait**. The short side of the phone is always 400 CSS pixels.
 
 ## Rules that differ from a browser
 
-1. **Border-box everywhere.** `width` includes padding and border.
-2. **A box is a flex container with a column direction.** Write `flex-direction: row` for a row. There is no block flow, no line boxes and no margin collapsing. Auto margins are zero, so `margin: 0 auto` does not centre. Use `justify-content` or `align-self`.
-3. **Height never feeds back into width.** Widths resolve first, then text is measured against that width.
+1. **Every box is a flex column.** Write `flex-direction: row` for a row. There is no block flow, no text flow between boxes and no margin collapsing.
+2. **`width` includes padding and border.** `box-sizing` is always `border-box`.
+3. **Children shrink only in a box that says `display: flex`** (or `flex-direction`, `flex-wrap`, `flex-flow`). In any other box they overflow.
+4. **There are no browser defaults.** An `<h1>` is not big and a `<p>` has no spacing, unless you [turn them on](#browser-defaults).
+5. **`1rem` is 15px**, and so is the default font size.
 
 ## A list that will not scroll
 
-A flex item's `min-height: auto` resolves to its content height. A `flex: 1` list then grows to fit all its rows and never scrolls. Add `min-height: 0`:
+Add `min-height: 0` to a `flex: 1` list. Without it the list grows to fit all its rows and never scrolls.
 
 ```css
 .list {
@@ -110,61 +28,117 @@ A flex item's `min-height: auto` resolves to its content height. A `flex: 1` lis
 }
 ```
 
-Along a row's main axis and inside a scroll container the automatic minimum is already 0. The problem is columns.
+## Supported
 
-## overflow
+**Box:** `display` (`flex`, `inline-flex`, `block`, `inline-block`, `grid`, `list-item`, `none`), `width`, `height`,
+`min-width`, `min-height`, `max-width`, `max-height`, `padding`, `margin` including `auto`, `border`, `border-width`,
+`border-color`, `border-radius` and every per-side and per-corner longhand, `position`
+(`static`, `relative`, `absolute`, `fixed`), `top`, `right`, `bottom`, `left`, `inset`, `overflow`, `opacity`, `z-index`,
+`object-fit` (`contain`, `fill`, `scale-down`).
 
-- `hidden` clips children at the box's edge and builds nothing else. Use it for a map or graph panned by a `transform` on an inner box.
-- `auto` and `scroll` clip too, and add a vertical scroll area once the content is taller than the box.
-- Either axis clips both. `overflow-x: hidden` also cuts the contents at the bottom edge.
-- Only `overflow-y: auto|scroll` scrolls, and only vertically. `overflow-x` never builds a horizontal scroll area.
-- A clip follows the transforms above it.
-- `clip` is accepted as `hidden`.
+- `position: fixed` is measured against the whole screen, drawn over everything and takes the pointer. Use it for dialogs.
+- `z-index` needs a positioned box and orders siblings inside one parent. It cannot lift a box out of its parent.
 
-More in [Clipping and scrolling](/mods/sideload/guides/clipping-and-scrolling/).
+**Flex:** `flex`, `flex-grow`, `flex-shrink`, `flex-basis`, `flex-direction`, `flex-wrap`, `flex-flow`,
+`justify-content`, `align-items` (including `baseline`), `align-self`, `align-content`, `gap`, `row-gap`, `column-gap`.
 
-## Quirks inside the supported set
+**Grid:** `grid-template-columns`, `grid-template-rows`, `grid-auto-columns`, `grid-auto-rows`, `grid-column`, `grid-row`
+and their `-start`/`-end` longhands, `justify-items`, `justify-self`, `place-items`, `place-self`. Tracks take `fr`,
+`repeat()` with `auto-fill` and `auto-fit`, `minmax()`, `min-content` and `max-content`. Place items by number or `span`.
 
-- **`line-height` is measured, not drawn.** Text height comes from TextMeshPro metrics, so `line-height` does not change the gap between rendered lines. Only an empty text leaf uses it.
-- **`box-shadow` is outer only** and takes `offset-x offset-y [blur] [colour]`. With fewer than two lengths the declaration is ignored.
-- **`linear-gradient` takes exactly two colour stops** and an optional leading angle. A third stop is ignored. A gradient replaces the flat fill.
-- **Symbol characters draw as empty boxes.** The game's atlases carry Latin text only. Arrows, checkmarks, dingbats and `…` (U+2026) come out as tofu. Write the word, or use three full stops.
-- **HTML tags with behaviour:** `input` and `textarea` become a real `TMP_InputField`. `button`, `a`, `input` and `textarea` always get a hit target. `head`, `script`, `style`, `title`, `meta` and `link` are skipped.
-- **An input's `type` is read.** A checkbox or radio flips on click, clears its radio group and raises `input` and `change`. Clicking the label works. `hidden` is no box, and `button` draws its `value` as the label.
+**Paint:** `background`, `background-color`, `background-image` with `linear-gradient()`, `box-shadow`, `color`, `outline`
+with its longhands, `accent-color`.
 
-## Text compilation
+- `linear-gradient()` takes two color stops and an optional leading angle.
+- `box-shadow` draws the first visible outer shadow as `offset-x offset-y blur color`. Spread and `inset` are dropped.
+- `dashed` and `dotted` borders draw solid.
+- Colors: hex, `rgb()`, `hsl()`, `hwb()`, `oklch()`, `oklab()`, `lab()`, `lch()`, `color-mix()`, `currentColor` and all CSS color names.
 
-An element whose children are only text and inline markup compiles to one TextMeshPro object. `b i strong em span` become TMP rich text inside it. An element that mixes text and block children does not compile that way, and its text becomes its own leaf.
+**Text:** `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `font`, `text-align`, `text-decoration`,
+`text-transform`, `white-space` (`nowrap`, `pre`, `pre-wrap`), `text-overflow: ellipsis`, `letter-spacing`, `word-break`,
+`overflow-wrap`, `vertical-align`, `tab-size`.
+
+- For columns that line up, use `font-family: monospace` with `white-space: pre`. Add `-s1-mono-advance: 7px` to force every character to the same width.
+- `white-space: pre` also keeps a block of colored spans on one line. Without it, a box that holds only spans stacks them.
+
+**Lists:** `list-style-type` takes `disc`, `circle`, `square`, `decimal` and `none`. `start` on an `<ol>` sets the first number.
+
+**Interaction:** `pointer-events: none` lets the pointer through. `touch-action: none` keeps a drag from scrolling the list underneath.
+
+**Text fields:** `caret-color` and `-s1-caret-width` style the cursor. `data-ghost="rest"` on the field shows the rest of a suggestion behind the caret, colored by `-s1-ghost-color`.
+
+**Scrolling:** `scrollbar-width`, `scrollbar-color`, `-s1-scroll: instant`. See [Clip and scroll content](/mods/sideload/guides/clipping-and-scrolling/).
+
+**Motion:** `transform` with `translate`, `scale` and `rotate`, `transform-origin`, `transition`. Transitions run on colors, `opacity` and `transform`, all with the same duration. Percentages in `translate` count as 0.
+
+**Values and rules:** custom properties and `var()`, `!important`, `inherit`, `calc()`, `min()`, `max()`, `clamp()`, nesting, `@media`, `@supports`, `@layer`, `@property`, `@font-face`.
+
+**Units:** `px`, `%`, `em`, `rem`, `lh`, `rlh`, `ch`, `vh`, `vw`, `vmin`, `vmax` (`svh`/`lvh`/`dvh` read as `vh`), `pt`, `pc`, `cm`, `mm`, `in`.
+
+**Media queries** are answered for the real screen, so `(min-width: 640px)` is landscape on the phone. A query that no orientation can match is reported.
+
+## Not supported - say so rather than trying
+
+`float`, `animation`, `visibility`, `background-size`, `background-position`, `background-repeat`,
+`background-image: url()`, `filter`, `backdrop-filter`, `text-indent`, `resize`, `font-variant-numeric`, `position: sticky`,
+`display: inline`, `display: table`, `grid-auto-flow: column`, `align-content: stretch`, `text-align: justify`.
+
+- `grid-template-areas`, named grid lines and `subgrid` place nothing.
+- `@keyframes` and `@import` are skipped.
+- `skew`, `matrix` and 3D functions in `transform` do nothing.
+- `cursor`, `user-select`, `will-change` and font smoothing hints are accepted, do nothing and are not reported.
+
+For a picture, use `<img>` instead of `background-image: url()`. See [Show images](/mods/sideload/guides/phone-integration/#show-images).
+
+## Selectors
+
+Type, class, id, attribute, descendant, child, sibling, `:not`, `:nth-child` and the rest of the usual CSS selectors work.
+
+- **State pseudo-classes work only on the last part of a selector.** `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within` and `:disabled`. In `.card:hover .title` the hover part is ignored and the rule always applies.
+- **State rules repaint, they do not lay out.** `:hover` can change colors, but not `width`, `padding` or `display`.
+- **Pseudo-elements:** `::before` and `::after` with `content`, and `::placeholder`. Write two colons.
 
 ## Fonts
 
-`font-family` names are the game's TextMeshPro font assets, scanned at startup. `game-ui` is the safe default. A stack is read like a browser reads it: `Inter, game-comic` reaches the comic face. A development build writes the font list to the log - see [Dev loop and testing](/mods/sideload/guides/dev-loop-and-testing/).
+| Name | Look |
+|---|---|
+| `game-ui` | Open Sans, the default. Also what `sans-serif` and `system-ui` give you |
+| `game-hand`, `game-comic`, `game-pixel`, `game-segment` | The game's other faces |
+| `monospace` | A monospaced font from the player's machine, Consolas first |
+
+Ship your own TTF or OTF file in the bundle (1.34+). WOFF and remote fonts are not loaded.
+
+```css
+@font-face { font-family: Archivo; src: url(fonts/archivo-400.ttf); }
+@font-face { font-family: Archivo; src: url(fonts/archivo-700.ttf); font-weight: 700; }
+h1 { font-family: Archivo, game-ui; font-weight: 700; }
+```
+
+The game's fonts carry Latin text only. Arrows, checkmarks and `…` draw as empty boxes there. Write the word, use three full stops, or ship a font that has the character.
 
 ## Browser defaults
 
-There is no user-agent stylesheet, so an `<h1>` is not big and a `<p>` has no spacing. Needs Sideload 1.30+ to opt in:
+Add this to `index.html` to get heading sizes, paragraph spacing, list indents, bold, italic and monospace for `code` and `pre` (1.30+). Every rule you write beats them.
 
 ```html
 <meta name="sideload" content="web-defaults">
 ```
 
-This turns on heading sizes, paragraph spacing, list indent, bold, italic and monospace for `code` and `pre`. It sits on the lowest cascade layer, so every rule you write beats it.
-
 ## Using a build tool
 
-Measured by running real stylesheets through this parser and cascade:
+[`@doodesch/sideload-vite`](https://www.npmjs.com/package/@doodesch/sideload-vite) rewrites web CSS into what this engine reads, which matters most for Tailwind:
 
 | Stylesheet | Declarations that never arrive |
 |---|---|
 | The 14 shipped Sideload apps | 0.1 percent |
-| Showcase: React 19 + Tailwind v4, through the Vite plugin | 1.9 percent |
+| React 19 and Tailwind v4, through the Vite plugin | 1.9 percent |
 | A Tailwind v3 build, raw | 8.2 percent |
 | A Tailwind v4 build, raw | 12.7 percent |
 
-`@doodesch/sideload-vite` rewrites web CSS into the spelling this engine reads: logical properties to physical, nesting flattened, Tailwind's five-slot shadow chain reduced to the layer that gets drawn. It takes Tailwind v4 from 12.7 to 1.9 percent lost. See [Dev loop and testing](/mods/sideload/guides/dev-loop-and-testing/) and [Build your first app](/mods/sideload/guides/your-first-app/).
+See [Build your first app](/mods/sideload/guides/your-first-app/) for the setup.
 
 ## Next
 
-- [JavaScript, DOM and events](/mods/sideload/guides/javascript-dom-and-events/)
-- [Clipping and scrolling](/mods/sideload/guides/clipping-and-scrolling/)
-- [Troubleshooting](/mods/sideload/guides/troubleshooting/)
+- [JavaScript, DOM and events reference](/mods/sideload/guides/javascript-dom-and-events/)
+- [Clip and scroll content](/mods/sideload/guides/clipping-and-scrolling/)
+- [Troubleshooting Sideload apps](/mods/sideload/guides/troubleshooting/)

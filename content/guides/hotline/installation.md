@@ -13,7 +13,7 @@ Install Hotline and open the overlay with F6.
 
 1. Download **Hotline** from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2239) and install it with Vortex. Or use a Thunderstore mod manager (r2modman or Gale), which also installs MelonLoader as a dependency.
 2. Without a manager, put `Hotline.dll` in your Schedule I `Mods/` folder.
-3. Start the game.
+3. Start the game and load a save. The overlay does not exist in the main menu.
 
 ## Check it works
 

@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Install Sideload because another mod needs it. On its own it adds nothing to the game.
+Install Sideload when another mod asks for it.
 
 **You need:** Schedule I (IL2CPP, current Steam build) and MelonLoader 0.7.3 or newer. See [Install](/install/).
 
@@ -14,11 +14,9 @@ Install Sideload because another mod needs it. On its own it adds nothing to the
 1. Download Sideload from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2360) and install it with Vortex. Or use r2modman or Gale to install it from Thunderstore. Dependencies are placed for you.
 2. By hand: install MelonLoader 0.7.3, then put `Sideload.dll` in `Schedule I/Mods/`.
 
-`Sideload.dll` contains the HTML parser and the script engine. Nothing else is needed.
+Nothing else is needed. Sideload works without S1API; apps that show game data may ask for it.
 
-If you upgrade from 1.10.0 or older, `AngleSharp.dll`, `Jint.dll` and `Esprima.dll` may remain in `UserLibs/` or `Mods/`. Sideload uses them if present. You can delete them.
-
-Sideload does not use S1API. It patches `HomeScreen.Start` itself.
+Leftover `AngleSharp.dll`, `Jint.dll` or `Esprima.dll` files from Sideload 1.10 and older are no longer needed. Sideload 1.38+ moves the ones in `UserLibs/` to `UserLibs/_sideload-old` on its own.
 
 ## Steps for mod authors
 
@@ -30,7 +28,7 @@ Sideload does not use S1API. It patches `HomeScreen.Start` itself.
 
 2. Get the file from [`Sideload.Api/Sideload.cs`](https://github.com/DooDesch-Mods/ScheduleOne-Sideload/blob/main/Sideload.Api/Sideload.cs).
 
-The file has no references (no MelonLoader, Unity or IL2CPP interop). It finds the host by reflection. Your mod ships as one DLL and works with or without Sideload. Referencing `Sideload.Api.dll` behaves the same but adds a second assembly for players to install.
+The file has no references. It finds the host by reflection. Your mod ships as one DLL and works with or without Sideload. Referencing `Sideload.Api.dll` behaves the same but adds a second assembly for players to install.
 
 Two optional npm packages (MIT):
 
@@ -53,5 +51,5 @@ Start the game. `MelonLoader/Latest.log` lists Sideload under the loaded mods.
 ## Next
 
 - [Build your first app](/mods/sideload/guides/your-first-app/)
-- [Keys and typing](/mods/sideload/guides/keys-and-typing/)
-- [Dev loop and testing](/mods/sideload/guides/dev-loop-and-testing/)
+- [Hot reload and test your app](/mods/sideload/guides/dev-loop-and-testing/)
+- [Troubleshooting Sideload apps](/mods/sideload/guides/troubleshooting/)

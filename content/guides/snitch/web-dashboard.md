@@ -7,13 +7,13 @@ sidebar:
 
 Open the Snitch dashboard in your browser. It shows a live frame chart, section costs, state bars, counters and your mod panels.
 
-Snitch runs a loopback server at `127.0.0.1:6140` and streams data over WebSocket. The data never leaves your machine. The hosted site serves only the static app.
+Snitch runs a server at `127.0.0.1:6140` that only your own machine can reach. The hosted site is just the page; your data stays local unless you turn on the phone remote with `snitch lan on`.
 
 ## Steps
 
-1. Start the game and load a save.
+1. Start the game. The main menu is enough.
 2. Open the dashboard in one of three ways:
-   - Press **Open dashboard** in the Snitch panel, or run `snitch dashboard`. Snitch picks the bundled copy (`Mods/Snitch/wwwroot`) if present, and the hosted site otherwise.
+   - Press **Dashboard** in the expanded overlay (F6 twice), or run `snitch dashboard`. Snitch picks the bundled copy (`Mods/Snitch/wwwroot`) if present, and the hosted site otherwise.
    - Open [snitch.doodesch.de](https://snitch.doodesch.de). It finds your game on its own.
    - Open `http://localhost:6140/`. This copy works offline.
 3. If Chrome asks to "allow access to your local network", allow it. The hosted page needs it.

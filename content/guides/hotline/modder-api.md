@@ -26,11 +26,27 @@ Give your mod its own panel in the Hotline overlay. Players open the overlay wit
       .Log();
    ```
 
-3. Optional: put the registration in a static class named `HotlineProbe` with a static `Register()` method. Hotline finds and calls it, so you wire nothing into `OnInitializeMelon`.
+3. Optional: keep the registration out of your `MelonMod` class. Put it in a static class named `HotlineProbe` and let a module initializer start it.
+
+   ```csharp
+   using System.Runtime.CompilerServices;
+   using Hotline.Api;
+
+   internal static class HotlineProbe
+   {
+       [ModuleInitializer]
+       internal static void Init() => Hud.AutoRegister();
+
+       public static void Register()
+       {
+           Hud.RegisterPanel("MyMod", "My Mod").Log();
+       }
+   }
+   ```
 
 ## Check it works
 
-1. Start the game and press F6. The overlay opens.
+1. Load a save and press F6. The overlay opens.
 2. Open your panel from the Overview window, or run `hotline panel MyMod on`.
 3. Run `hotline panels`. `MyMod` is in the list.
 
@@ -48,7 +64,7 @@ Give your mod its own panel in the Hotline overlay. Players open the overlay wit
 | `.Hotkey(string label, HotlineKey key, Action run)` | Central hotkey. Hotline polls it and flags conflicts. `HotlineKey.None` skips the key. |
 | `.Log()` | Show the panel's log channel. Write with `.Write("...")` or `Hud.Log("MyMod", "...")`. |
 
-Static calls exist too: `Hud.RegisterPanel`, `RegisterAction`, `RegisterToggle`, `RegisterSlider`, `RegisterText`, `RegisterImage`, `RegisterHotkey`, `Log`.
+Static calls exist too: `Hud.RegisterPanel`, `RegisterAction`, `RegisterToggle`, `RegisterSlider`, `RegisterText`, `RegisterImage`, `RegisterHotkey`, `Log`. `Hud.ShowPanel("MyMod", true)` opens your panel from code, and `Hud.ShowOverlay(bool)` shows or hides the whole overlay.
 
 ## Rules
 

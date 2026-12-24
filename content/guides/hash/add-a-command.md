@@ -41,7 +41,7 @@ The call lists the word only. Your own handler, for example a Harmony prefix on 
 
 5. Optional: check `HashCommands.Available` if you want to tell the player that Hash is missing. The `Add` call is safe without this check.
 
-Calls are no-ops while Hash is absent. Calls made before Hash loads are replayed when it loads, so load order does not matter.
+Calls do nothing while Hash is absent. Load order does not matter.
 
 ## Check it works
 Open the console with Hash installed and type the first letters of your word. Hash suggests the word and shows the example as the argument shape. The word is also in the game's own command list.

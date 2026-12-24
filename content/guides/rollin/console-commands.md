@@ -1,6 +1,6 @@
 ---
 title: Console commands
-description: Look up every rollin console command of the debug build, to sit, push and tune a wheelchair without keys.
+description: Look up the rollin console commands of the debug build, to sit, push and tune a wheelchair without keys.
 sidebar:
   order: 1
 ---

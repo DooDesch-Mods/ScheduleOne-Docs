@@ -56,10 +56,10 @@ Give your items their own tab in the management clipboard picker. Without a regi
 Follow these rules:
 - Tags must start with your source, as in `yourname.yourmod:tier/1`. The host rejects bare tags. The `clipwise:` prefix is reserved.
 - Call the API from the Unity main thread only.
-- Every call is a no-op while Clipwise is absent. Calls made before Clipwise loads are replayed when it loads.
+- Every call does nothing while Clipwise is absent. Load order does not matter.
 
 ## Register without wiring a Core
-Add a static class named `ClipwiseProbe` with a static `Register()` method in the global namespace. Clipwise finds it and calls it once. Call `Clipboard.AutoRegister()` from a `[ModuleInitializer]` in the same file if you want the call at bind time.
+Add a static class named `ClipwiseProbe` with a static `Register()` method in the global namespace. Clipwise finds and calls it. Call `Clipboard.AutoRegister()` from a `[ModuleInitializer]` in the same file if you want the call at bind time.
 
 ```csharp
 internal static class ClipwiseProbe
@@ -79,7 +79,7 @@ Start the game and open the log. Clipwise writes `Clipwise: picked up N mod prob
 
 ![The seed picker with Green Crack selected, its details showing Tier 2 from yourname.yourmod](/img/guides/clipwise/seed-picker.webp)
 
-If a registration is rejected, the log shows `Clipwise: RegisterItem failed: ...` or `Clipwise: RegisterCategory failed: ...`.
+If a registration is rejected, the log shows `Clipwise: rejected item claim ...` or `Clipwise: rejected category ...` with the reason.
 
 ## Next
 - [API reference](/mods/clipwise/api/)

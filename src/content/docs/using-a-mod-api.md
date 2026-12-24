@@ -5,14 +5,14 @@ sidebar:
   order: 2
 ---
 
-Add the API to your project, mark the mod optional, and call it. The "Use this API" block on each API reference page has the exact file and csproj lines.
+Add the API to your project and call it. The "Use this API" block on each API reference page has the exact file and csproj lines.
 
 ## Pick your kind of API
 
 | Kind | Mods | What you add |
 |---|---|---|
-| One source file | Snitch, Hotline, Sideload, TightBeam, Clipwise, Hash | Copy one `.cs` file into your project. Nothing extra to ship. |
-| The mod's DLL | SideHustle, Personnel, Inkorporated | Reference the mod's DLL with `<Private>false</Private>`. |
+| One source file | Snitch, Hotline, Sideload, TightBeam, Clipwise, Hash, Filterwise | Copy one `.cs` file into your project. Nothing extra to ship. |
+| The mod's DLL | SideHustle, Personnel, Inkorporated, Based, Chassis, MapExpansions, RVRepairVan | Reference the mod's DLL with `<Private>false</Private>`. |
 
 ## Steps for a source file
 
@@ -22,13 +22,7 @@ Add the API to your project, mark the mod optional, and call it. The "Use this A
    <Compile Include="path\to\Snitch.cs" />
    ```
 
-2. Mark the mod optional:
-
-   ```csharp
-   [assembly: MelonOptionalDependencies("Snitch")]
-   ```
-
-3. Call it. Without the mod, every call does nothing and returns a default.
+2. Call it. Without the mod, every call does nothing and returns a default.
 
    ```csharp
    using Snitch.Api;
@@ -39,7 +33,7 @@ Add the API to your project, mark the mod optional, and call it. The "Use this A
    }
    ```
 
-Calls made before the mod loads run when it loads. Load order does not matter.
+Load order does not matter. You can call it in `OnInitializeMelon`.
 
 ## Steps for a DLL
 
@@ -52,7 +46,11 @@ Calls made before the mod loads run when it loads. Load order does not matter.
    </Reference>
    ```
 
-2. Mark the mod optional, as above.
+2. Mark the mod optional, so MelonLoader does not warn when it is missing:
+
+   ```csharp
+   [assembly: MelonOptionalDependencies("SideHustle")]
+   ```
 
 3. Put every call into a separate class, and call that class only when the mod is loaded.
 
@@ -69,6 +67,14 @@ Calls made before the mod loads run when it loads. Load order does not matter.
       using (Profiler.Sample("MyMod.Inner")) { }
   }
   ```
+
+## Depend on a mod instead of copying its code
+
+If your mod needs something one of mine already does, call it instead of copying the code. Two copies of the same Harmony patch conflict when a player has both mods, and a copy misses every later fix.
+
+- `AGENTS.md` in the mod's repository shows how to depend on it.
+- Something missing? Open an issue or a pull request there.
+- If you copy anyway, `LICENSE.md` says what you may use. Keep the license text and credit me.
 
 ## Support an older version of the mod
 

@@ -13,7 +13,7 @@ Install a mod and everything it needs. A mod manager does it in one click.
 2. Vortex installs it into Schedule I. For a zip, follow "By hand" below.
 3. Install the mods the page lists under "Requires" the same way.
 
-Each mod page links to its Nexus page.
+Every mod page on this site has its download links at the top.
 
 ## With a Thunderstore mod manager
 
@@ -21,8 +21,6 @@ Each mod page links to its Nexus page.
 2. Select Schedule I and create a profile.
 3. Search the mod and click Install. The manager also installs MelonLoader, S1API and every other dependency.
 4. Start the game from the manager.
-
-Each mod page also links to its Thunderstore package.
 
 ## By hand
 

@@ -30,7 +30,7 @@ The body shares one UV unwrap for torso, arms and legs. The face has its own. Th
 
 ## Face tattoos
 
-`placement: face` needs a design drawn to the face UV, not the body UV. The game routes face and body layers by the `/Face/` segment in the resource path. Inkorporated registers face tattoos under `.../custom/Face/...` for you. `chest`, `leftarm` and `rightarm` use the body mesh.
+`placement: face` needs a design drawn to the face UV, not the body UV. `chest`, `leftarm` and `rightarm` use the body mesh.
 
 ## Check it works
 

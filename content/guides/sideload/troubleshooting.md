@@ -4,148 +4,131 @@ description: "Match what you see in your Sideload app to its cause and fix."
 sidebar:
   order: 15
 ---
-Find your symptom below. Check `MelonLoader/Latest.log` first.
+Read `MelonLoader/Latest.log` first. Then find your symptom below.
 
-## No icon on the phone
+## The app does not show up
 
-The log should show `app registered: <id>`. If it is missing, `Apps.Register` never ran, usually because the mod threw earlier. If it is there, look for `spawned on the phone`.
+### No icon on the phone
 
-## The page is blank and the log says `index.html not found in bundle or override`
+The log should say `app registered: <id>`. If it does not, `Apps.Register` never ran, usually because your mod threw earlier. If it does, look for `spawned on the phone`.
 
-The `LogicalName` in your csproj does not match the `bundlePrefix` you passed to `Apps.Register`. Set `LogicalName` explicitly, because MSBuild mangles folder names otherwise. The two must agree exactly.
+### The page is blank and the log says `index.html not found in bundle or override`
 
-## No page builds and the log says `runtime dependency not found in UserLibs or next to the mod`
+The `LogicalName` in your csproj does not match the `bundlePrefix` you passed to `Apps.Register`. The two must agree exactly.
 
-Sideload 1.10.0 or older ships AngleSharp, Jint and Esprima as separate DLLs, and one is missing. Update to 1.11+. See [Installation](/mods/sideload/guides/installation/).
+### No page builds and the log says `runtime dependency not found in UserLibs or next to the mod`
 
-## Everything stacks vertically
+Sideload 1.10.0 or older needs separate library DLLs, and one is missing. [Update Sideload](/mods/sideload/guides/installation/).
+
+### `app.Open()` does nothing and the log says `open: '<id>' is not on a phone`
+
+The phone is built when the save loads. `Open()` from the main menu or from mod init has nothing to open.
+
+### An iconless app cannot be reached
+
+`NoIcon()` removes the only way in that Sideload provides. Call `Show()` or `Open()` from your own code.
+
+### A page refuses to render and says it is too large
+
+The page has over 20000 elements or 200 nesting levels. Usually a loop builds nodes without clearing the old ones.
+
+### The game freezes when the app opens
+
+Sideload 1.37 and older freeze on `await fetch(...)`. Update to 1.38 or newer, or use `.then()` and `.catch()`.
+
+### Editing a file changes nothing
+
+Hot reload needs the debug build, and the `Mods/<appId>/` folder must exist before the game starts. If you rebuilt your DLL and still see the old page, delete a leftover `Mods/<appId>/` folder. See [Hot reload](/mods/sideload/guides/dev-loop-and-testing/#hot-reload).
+
+## The layout is wrong
+
+### Everything stacks vertically
 
 Every box is a flex column. Add `flex-direction: row`.
 
-## A list will not scroll and pushes everything off screen
+### A list will not scroll and pushes everything off screen
 
-Add `min-height: 0` next to its `flex: 1`. The automatic minimum is the content height.
+Add `min-height: 0` next to its `flex: 1`.
 
-## A rule does nothing
+### A rule does nothing
 
-Read the log. Sideload names each unusable rule once per app:
+Search the log for your app id. Sideload lists every property, value, selector and event listener it cannot use. Then check the [CSS and layout reference](/mods/sideload/guides/css-and-layout/).
 
-```
-[Sideload] my-app: 4 Deklaration(en) wirkungslos - der Browser befolgt sie, diese Engine nicht:
-    'padding: 1rem' - der Wert ist fuer diese Engine unlesbar, die Deklaration faellt weg.
-    'align-items: baseline' wird gelesen und dann ignoriert - es passiert nichts.
-    '@media (min-width: 640px)' wird uebersprungen - der ganze Block darin ist wirkungslos.
-    Listener auf 'change' - dieses Ereignis stellt Sideload nie zu, der Handler laeuft nie.
-```
+### A `:hover` rule that changes size does nothing
 
-Five things get named: a property with no case, an unreadable value, a value read then ignored by layout, a rejected selector, and a listener on an event that is never dispatched. The whole stylesheet is scanned on first load. Then check [CSS and layout reference](/mods/sideload/guides/css-and-layout/).
+State rules can change colors, not sizes.
 
-## `margin: 0 auto` does not centre
+### A child's square corner draws over its parent's rounded one
 
-Auto margins are zero. Use `justify-content` or `align-self`.
+`overflow: hidden` cuts a rectangle, not the radius. Give the child the same radius, or inset it.
 
-## A `:hover` rule that changes size does nothing
+### Nothing scrolls sideways
 
-State rules repaint and do not re-lay-out. Colours work, geometry does not.
+There is no horizontal scrolling. Move the strip with a `transform` inside an `overflow: hidden` box.
 
-## Contents draw outside a box with `overflow: hidden`
+### A character renders as an empty box
 
-Sideload older than 1.1 does not clip with `hidden`. Update.
+The game's fonts carry Latin text only. Write the word, use three full stops instead of `…`, or [ship a font](/mods/sideload/guides/css-and-layout/#fonts) that has the character.
 
-## A child's square corner draws over its parent's rounded one
+### The list jumps to the bottom while the player reads further up
 
-The clip is an axis-aligned rectangle. Give the child the same radius, or inset it. See [Clip and scroll content](/mods/sideload/guides/clipping-and-scrolling/).
+`scrollToEnd()` runs on every render. Call it only when the content grew.
 
-## Nothing scrolls sideways
+### Turning the phone lands on the wrong pane
 
-There is no horizontal scroll area. Move the strip with a `transform` inside an `overflow: hidden` box.
+`@media` cannot decide which pane to show. Listen for `orientationchange` and pick it in your script.
 
-## A character renders as an empty box
+### A page in my own panel is cut off after the panel moved
 
-The game's font atlases carry Latin text only. Arrows, checkmarks, dingbats and `…` come out as tofu. Write the word, or use three full stops.
+Move an element inside the page instead of the panel. See [Follow a world object](/mods/sideload/guides/surfaces/#follow-a-world-object).
 
-## Every word breaks after one character
+## Clicks, drags and keys
 
-The page was laid out while its panel was hidden, so text measured about ten times too short. Sideload refuses to build off screen. If you see this, something forces a render on a hidden view.
+### A click never arrives
 
-## The list jumps to the bottom while the player reads further up
+Check three things. A `position: fixed` box may lie on top. An element with `pointer-events: none` takes no clicks. In your own panel, the canvas needs a `GraphicRaycaster` and the cursor must be free.
 
-`scrollToEnd()` ran on a render that changed nothing the reader cares about. The host restores scroll offsets across a rebuild. Call it only when the content grew.
+### A map does not pan, the list underneath scrolls instead
 
-## Typing into a field swallows characters
+Call `e.preventDefault()` in the `drag` or `wheel` handler. Without it the list keeps the gesture.
 
-Report it. The engine keeps the control across a rebuild, so this should not happen.
+### The pan hitches
 
-## Typing in the app moves the player
+The page rebuilds every frame. Write `transform` instead of `left` and `top`. See [Repaint or rebuild](/mods/sideload/guides/javascript-dom-and-events/#repaint-or-rebuild).
 
-No field has the caret, so every letter is a game binding. Put `data-typing` on the input. If it is there, the field is not painted in the current layout or is not a real `input`/`textarea`. See [Handle keys and typing](/mods/sideload/guides/keys-and-typing/).
+### The app cannot be closed with right-click
 
-## The caret will not stay in the box
+Your `back` handler takes the event every time. Call `preventDefault()` only when there is something to go back to.
 
-Something else is selected: a control the player clicked, or a game screen. `data-typing` never takes the caret from either.
+### Typing in the app moves the player
 
-## A key claimed with `OnKey` never fires
+No field has the caret, so every letter is a game key. Put `data-typing` on the input. If it is there, the field is not visible in the current layout.
 
-Check three causes in order. The key was refused at parse time (the log says `[Sideload] '<app>' asked for the key ...`). The app on screen owns that key and did not claim it. Sideload is older than 1.10, where `OnKey` does nothing (`AppHandle.CanClaimKeys` tells you). A key that does nothing at a station, a shop or the console is correct.
+### The caret will not stay in the box
 
-## Escape needs two presses
+The player clicked another control, or a game screen is open. `data-typing` never takes the caret from either.
 
-Update to Sideload 1.10+. Older versions lose the press while a field has the caret.
+### A key claimed with `OnKey` never fires
 
-## `addEventListener('change', ...)` never fires
+- The key was refused. The log says `[Sideload] '<app>' asked for the key ...`.
+- The app on screen owns that key.
+- The player is at a station, in a shop or in the console. No app gets keys there.
+- Sideload is older than 1.10. `AppHandle.CanClaimKeys` tells you.
 
-Only `click`, `input`, `keydown`, `mouseenter`, `mouseleave`, `dragstart`, `drag`, `dragend`, `wheel`, `back` and `orientationchange` exist. The log names a listener on any other type.
+### Escape needs two presses
 
-## A click never arrives
+Update to Sideload 1.10 or newer.
 
-A hit target exists only on elements that a state rule targets, on `button`/`a`/`input`/`textarea`, and on elements with a **click**, **drag** or **wheel** listener. A `mousedown` listener does not count.
+## Data
 
-## A list stopped scrolling after a drag or wheel listener went on a row
+### `s1.call` returns an empty string
 
-Both gestures are taken from the scroll area the element sits in. Move the listener to the thing that pans.
+No handler is registered under that name (the log has a warning), or the handler threw (the log has the exception).
 
-## A drag ends and the click handler fires too
+### `fetch` fails
 
-A drag on a draggable element suppresses the click. If the click fires, the dragged element is not the clicked element.
-
-## The pan hitches and the F9 render count climbs every frame
-
-The page rebuilds every frame, at about 0.5 ms per box. Write `transform` instead of `left`/`top`. The list of properties that repaint is in [JavaScript, DOM and events](/mods/sideload/guides/javascript-dom-and-events/).
-
-## The app cannot be closed with right-click
-
-Your `back` handler takes the event every time. In landscape a two-pane app has nothing to step back from, so check `s1.orientation` first. See [JavaScript, DOM and events](/mods/sideload/guides/javascript-dom-and-events/).
-
-## Turning the phone lands on the wrong pane
-
-`@media` cannot decide that. Listen for `orientationchange` and pick the pane the player was looking at.
-
-## `app.Open()` does nothing and the log says `open: '<id>' is not on a phone`
-
-The app is not spawned yet. The home screen is built when the gameplay scene starts, so `Open()` from mod init or the main menu has nothing to open.
-
-## An iconless app cannot be reached
-
-`NoIcon()` removes the only door Sideload provides. Call `Open()` from your own entry point. On an older host the icon appears anyway and `Open()` does nothing. Check `AppHandle.CanOpenProgrammatically` before you register.
-
-## Editing a file changes nothing
-
-Either the watcher never started (the `Mods/<appId>/` folder must exist before first launch), or a stale `Mods/<appId>/` folder overrides your new bundle. The F9 overlay says which. See [Hot reload and test your app](/mods/sideload/guides/dev-loop-and-testing/).
-
-## The game freezes when the app opens
-
-On Sideload 1.37 and older, something used `await` on a promise the host settles later, usually `await fetch(...)`. Those versions block the main thread inside `await`. Update Sideload to 1.38.0 or newer, or use `.then()` / `.catch()`.
-
-## `s1.call` returns an empty string
-
-No handler is registered under that app id and name (logged as a warning), or the handler threw (logged as an exception). Both look the same from the page, so treat `""` as a real answer.
-
-## A page refuses to render and says it is too large
-
-The page has over 20000 elements or 200 nesting levels. A loop is probably building nodes without clearing.
+Your mod did not allow the host. The error names the `AllowHost` call that is missing.
 
 ## Getting help
 
-Attach `MelonLoader/Latest.log`. `[Sideload]` lines carry the app id, and a script error carries `file:line`. For a visual problem add an F9 screenshot and the `[Sideload/layout]` dump for the box.
-
-[support.doodesch.de/sideload](https://support.doodesch.de/sideload)
+Attach `MelonLoader/Latest.log` to your report at [support.doodesch.de/sideload](https://support.doodesch.de/sideload). For a layout problem add a screenshot.
