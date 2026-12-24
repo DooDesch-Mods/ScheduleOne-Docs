@@ -66,9 +66,9 @@ Start the game once. The MelonLoader console logs `[L10n] <YourMod>: language <c
 One build runs on both, Mono and IL2CPP. L10n looks for the game's language setting at runtime and needs no extra reference.
 
 - 0.4.7: the OS language.
-- 0.4.8 (beta, and stable once it is out): the game's Settings > Language. A switch applies live.
+- 0.4.8 and newer: the game's Settings > Language. A switch applies live.
 
-For 0.4.8, copy the latest `L10n.cs` and rebuild once. Older copies only read the OS language. Nothing changes when 0.4.8 leaves the beta.
+If your copy of `L10n.cs` is older, copy the current file and rebuild. Older copies read only the OS language.
 
 ## What L10n does for you
 

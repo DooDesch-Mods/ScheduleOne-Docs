@@ -5,16 +5,22 @@ sidebar:
   order: 4
 ---
 
-Look up a `snitch` command here. Open the in-game developer console and type it. Snitch is idle until `snitch start`.
+Open the in-game developer console and type a command. Snitch is idle until `snitch start`.
 
 | Command | What it does |
 |---|---|
 | `snitch start` | Arm sampling and start streaming live data. |
 | `snitch stop` | Disarm sampling. The game keeps running. |
+| `snitch open [all]` | Show the compact overlay, or the expanded one with `all`. |
+| `snitch close` | Hide the overlay. |
+| `snitch layout reset` | Put the overlay windows back to their default places. |
 | `snitch status` | One-line summary: active, fps, section, state and counter counts. |
 | `snitch frame` | Log the frame-time distribution (mean, median, p95, p99, min, max, fps, GC). |
 | `snitch top [n]` | Log the top N sections by ms/frame. Default 8. |
 | `snitch sections` | Log all sections. |
+| `snitch unattributed` | Show the frame time that no section explains. |
+| `snitch engine [n\|map]` | List the engine's own work per frame and the stutters of the last 60 seconds with their cause. |
+| `snitch garbage` | List which mod allocated how much since sampling started. |
 | `snitch states [id]` | Log entity-state distributions, optionally filtered. |
 | `snitch counters` | Log the registered counters. |
 | `snitch panels` | List the registered mod panels and their control counts. |
@@ -24,9 +30,14 @@ Look up a `snitch` command here. Open the in-game developer console and type it.
 | `snitch dashboard` | Open the [web dashboard](/mods/snitch/guides/web-dashboard/) in your browser. |
 | `snitch log [<channel>\|all] [n]` | Print the last N log lines of a mod channel, or the combined timeline. |
 | `snitch vanilla on\|off` | Time vanilla hot paths, for example `NPCMovement.Update` and `FixedUpdate`. |
+| `snitch deep [on\|off]` | Time the game's own scripts per class. Costs frame time. |
+| `snitch patches [on\|off\|list\|status]` | Time other mods' Harmony patches, or list what is wrapped. On by default. |
 | `snitch ablate <lever>` | Measure a subsystem's frame cost with an A/B toggle. Built-in lever: `npc`. |
 | `snitch levers` | List the ablation levers. |
 | `snitch report [md\|csv\|all]` | Write a report to `Mods/Snitch/runs/` as Markdown and CSV. |
+| `snitch report share` | Make the report to send to a mod's author, in `Mods/Snitch/reports/`. Names, Steam ids and folder paths are removed. |
+| `snitch lan [on\|off]` | Turn the phone remote on or off. |
+| `snitch help` | List the commands. |
 
 ## Notes
 

@@ -53,7 +53,7 @@ Reject path traversal in a bundle path before you call `ReadBundleFile`. Sideloa
 
 - No page runs. `Invoke` reaches the C# handler with no document or script engine. An app whose state lives only in JavaScript has nothing to read.
 - No storage. `s1.storage` is not exposed. The companion page needs its own.
-- No rendering. Your server draws the bundle with its own engine, so a page can look different. See [CSS and layout](/mods/sideload/guides/css-and-layout/).
+- No rendering. Your server draws the bundle with its own engine, so a page can look different. See [CSS and layout reference](/mods/sideload/guides/css-and-layout/).
 
 ## Check it works
 
@@ -61,6 +61,5 @@ Reject path traversal in a bundle path before you call `ReadBundleFile`. Sideloa
 
 ## Next
 
-- [The bridge](/mods/sideload/guides/the-bridge/)
-- [Surfaces](/mods/sideload/guides/surfaces/)
+- [Call C# from the page and back](/mods/sideload/guides/the-bridge/)
 - [API reference](/mods/sideload/api/)

@@ -59,6 +59,8 @@ Register your mod as a gamemode. It then shows as a row in the Side Hustle hub, 
 5. Register from `OnInitializeMelon`:
 
    ```csharp
+   using SideHustleShim;   // the namespace of SideHustleLink.cs
+
    public override void OnInitializeMelon()
    {
        SideHustleLink.TryRegister(() => Gamemode.Build(), LoggerInstance);

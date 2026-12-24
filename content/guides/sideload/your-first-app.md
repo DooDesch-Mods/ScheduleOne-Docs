@@ -7,6 +7,8 @@ sidebar:
 
 Build a phone app from a web page and a few lines of C#. Its icon appears on the in-game phone.
 
+To show a page outside the phone, see [Render a page in your own panel](/mods/sideload/guides/surfaces/). An app that only shows and stores data can run [without a DLL](/mods/sideload/#apps-without-a-mod).
+
 **You need:** Schedule I with MelonLoader 0.7.3, Sideload installed, and the .NET SDK. Node.js is needed only for the scaffolder.
 
 ## Fast route: the scaffolder
@@ -19,7 +21,7 @@ Build a phone app from a web page and a few lines of C#. Its icon appears on the
    npm install
    ```
 
-2. Start the dev build. It rebuilds on save and copies the bundle to `Mods/<appId>/`, so no game restart is needed.
+2. Start the dev build. It rebuilds on save and copies the bundle to `Mods/<appId>/`. With the debug build of Sideload the running game reloads the page.
 
    ```
    npm run dev
@@ -246,7 +248,7 @@ render();
 2. Create `Schedule I/Mods/mystash/` and copy `index.html`, `app.css` and `app.js` into it.
 3. Start the game.
 
-The file watcher starts only if that folder exists when the page first builds. If you launch first, you get no hot reload for the whole session.
+Hot reload needs the [debug build of Sideload](/mods/sideload/guides/dev-loop-and-testing/) and a folder that exists before the page first builds. With the normal build, skip step 2.
 
 ## Check it works
 
@@ -256,8 +258,8 @@ Open the phone. The Stash icon is on the home screen. Open it, type an item, and
 
 ## Next
 
-- [The bridge](/mods/sideload/guides/the-bridge/)
-- [CSS and layout](/mods/sideload/guides/css-and-layout/)
-- [Dev loop and testing](/mods/sideload/guides/dev-loop-and-testing/)
-- [Troubleshooting](/mods/sideload/guides/troubleshooting/)
+- [Call C# from the page and back](/mods/sideload/guides/the-bridge/)
+- [CSS and layout reference](/mods/sideload/guides/css-and-layout/)
+- [Hot reload and test your app](/mods/sideload/guides/dev-loop-and-testing/)
+- [Troubleshooting Sideload apps](/mods/sideload/guides/troubleshooting/)
 - [API reference](/mods/sideload/api/)

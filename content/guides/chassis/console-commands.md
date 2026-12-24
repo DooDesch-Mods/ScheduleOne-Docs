@@ -1,6 +1,6 @@
 ---
 title: Console commands
-description: Look up every chassis console command, in the release build and in the debug build.
+description: Look up the chassis console commands, in the release build and in the debug build.
 sidebar:
   order: 2
 ---
@@ -24,7 +24,7 @@ Every GitHub release carries `Chassis_<version>_debug.zip` next to the normal bu
 the developer commands below. Get it from the [releases page](https://github.com/DooDesch-Mods/ScheduleOne-Chassis/releases)
 and replace `Mods/Chassis.dll` with the DLL from the zip. Players use the normal build.
 
-Many commands act on the host only. They say so when a client runs them.
+Many commands act on the host only. They say so when a client runs them. `chassis help` also lists the ones for building Chassis itself, which are not on this page.
 
 ### Dash switches
 
@@ -60,7 +60,7 @@ Many commands act on the host only. They say so when a client runs them.
 | `chassis car owners` | Print every owner record this peer knows. |
 | `chassis car owner <player code>` | Give the vehicle to another player (host). |
 | `chassis exit` | Leave the vehicle, as the interact key does. |
-| `chassis view [pitch]` | Switch first person on or off while seated, as the V key does. A pitch turns it on and looks down that far. |
+| `chassis view [pitch] [yaw]` | Switch first person on or off while seated, as the V key does. With numbers it turns on and looks that way. |
 | `chassis drive <fwd> <steer> [s]` | Driver input for `s` seconds (default 3). |
 | `chassis cam <dist> <yaw> <height>` | Orbit camera around your vehicle, or the nearest seated body. `chassis cam off` ends it. |
 | `chassis lights [net id]` | Print the lamp meshes of a car and every renderer with its materials. |

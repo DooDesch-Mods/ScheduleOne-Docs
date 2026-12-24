@@ -11,7 +11,7 @@ Find your task in the table. Click the guide and follow its steps.
 |---|---|---|
 | Add a gamemode to the main menu | SideHustle | [Add a gamemode](/mods/sidehustle/guides/getting-started/) |
 | Build a phone app or a screen in HTML, CSS and JavaScript | Sideload | [Build your first app](/mods/sideload/guides/your-first-app/) |
-| Show an HTML page in a menu or a machine panel | Sideload | [Render a page in your own panel](/mods/sideload/guides/surfaces/) |
+| Show an HTML page outside the phone: in a menu, on a machine or above a world object | Sideload | [Render a page in your own panel](/mods/sideload/guides/surfaces/) |
 | Add a panel with buttons and sliders to an overlay | Hotline | [Add a panel](/mods/hotline/guides/modder-api/) |
 | Measure what my mod costs per frame | Snitch | [Profile your mod](/mods/snitch/guides/modder-api/) |
 | Add tattoos to the tattoo shop | Inkorporated | [Make a tattoo pack](/mods/inkorporated/guides/getting-started/) |

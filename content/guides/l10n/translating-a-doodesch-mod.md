@@ -12,7 +12,7 @@ Translate a mod into your language, or change lines you dislike, without touchin
 
 1. Start the game once with the mod installed, then quit.
 
-2. Open `<Schedule I>/UserData/DooDesch/Localization/<ModName>/`, for example `.../RVRepairVan/`. It holds one `_template.<code>.json` per shipped language. `_template.en.json` is always there. The game rewrites the templates at every start, so do not edit them.
+2. Open `<Schedule I>/UserData/DooDesch/Localization/<ModName>/`, for example `.../RVRepairVan/`. It holds one `_template.<code>.json` per shipped language. If the folder is missing, load a save first: the mod writes it when it shows its first text. The templates are rewritten at every start, so do not edit them.
 
 3. Copy a template. For a new language, copy `_template.en.json`. To change a shipped translation, copy its template, for example `_template.de.json`.
 
@@ -51,7 +51,7 @@ Translate a mod into your language, or change lines you dislike, without touchin
 
 The mod shows your lines in game. Your file wins over the built-in translation for every line it contains.
 
-The language comes from `Language` under `[DooDesch]` in `UserData/MelonPreferences.cfg`. The default `auto` follows your OS language. If no translation exists for that language, the mod stays English.
+The language comes from `Language` under `[DooDesch]` in `UserData/MelonPreferences.cfg`. The default `auto` follows the language in the game's settings on game version 0.4.8 and newer, and your Windows language on 0.4.7. If no translation exists for that language, the mod stays English.
 
 ## If it fails
 

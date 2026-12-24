@@ -23,8 +23,10 @@ pull request that does will be overwritten by the next build.
 Guides are the exception on purpose: a reference says what exists, a guide says how to use it, and only the
 first of those can be derived from code.
 
-The overview drops what the info box or `/install/` already says: badge rows, the support line, the docs link
-and "License". "Installation", "Requirements", "Credits" and "Compatibility" fold into a collapsed block.
+The overview drops what the site says elsewhere: badge rows, the support line, "License", "Community",
+"Documentation" and "Use as a dependency". "Installation", "Requirements", "Credits", "Compatibility" and the
+sections about building the mod fold into a collapsed block. A section that a guide covers in full is replaced by a
+link to that guide; `COVERED_BY_GUIDE` in `scripts/ingest.mjs` lists them.
 
 ## Writing a guide
 
@@ -53,7 +55,9 @@ heading per symptom. Short sentences, one fact each, no history: a version gate 
 The ingest fails on a description shorter than 20 characters or starting with a list marker, and on two guides
 of one mod with `order: 1`. The order-1 guide is linked as "Start here" in the sidebar and in the info box.
 
-A mod with an API reference or a "Start here" guide is listed under Libraries, the others under Mods.
+A mod with an API reference or a "Start here" guide is listed under Libraries, the others under Mods. A mod that
+players install for what it does in the game stays under Mods even with an API: add it to `PLAYED` in
+`scripts/ingest.mjs`.
 
 ## How a mod gets in
 

@@ -99,6 +99,6 @@ A mod that polls `Input.GetKeyDown` gets none of the above. It fires while the p
 
 ## Next
 
-- [JavaScript, DOM and events](/mods/sideload/guides/javascript-dom-and-events/)
-- [Phone integration](/mods/sideload/guides/phone-integration/)
+- [JavaScript, DOM and events reference](/mods/sideload/guides/javascript-dom-and-events/)
+- [Add phone features to your app](/mods/sideload/guides/phone-integration/)
 - [API reference](/mods/sideload/api/)

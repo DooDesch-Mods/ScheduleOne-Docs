@@ -51,7 +51,7 @@ Before you publish, put `Mods/Localization/<ModName>/<code>.json` into your own 
 
 ## Load order
 
-The mod reads three sources. Later sources win per line:
+Later sources win per line:
 
 1. the translation built into the mod
 2. translation mods: `Mods/Localization/<ModName>/<code>.json` (your package)

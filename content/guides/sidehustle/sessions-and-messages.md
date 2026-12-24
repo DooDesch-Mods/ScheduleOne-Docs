@@ -76,7 +76,7 @@ Use the session events, the player list, notices and messages. Side Hustle runs 
 
    It never kicks the host. On a client it does nothing.
 
-All calls are safe from any thread. Calls off the main thread run on the next frame.
+You can send messages and notices from any thread; they go out on the next frame. Call `KickPlayer` and `Register` from the main thread.
 
 ## Check it works
 

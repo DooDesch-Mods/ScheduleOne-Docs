@@ -311,8 +311,7 @@ function consumeBlock(mod, ref) {
       `<Compile Include="path\\to\\${name}" />`,
       '```',
       '',
-      ...optional,
-      `Without ${mod.name} every call does nothing and returns a default. Calls made before ${mod.name} loads run once it does.`,
+      `Without ${mod.name} every call does nothing and returns a default. Load order does not matter.`,
       '',
     );
   }
@@ -398,9 +397,46 @@ function findApiSources(repoName, paths) {
 
 // README sections the info box or /install/ already covers. They still hold mod-specific facts (an extra DLL
 // for UserLibs, "every player needs it"), so they are folded away instead of dropped.
-const FOLD_SECTIONS = /^(requirements?|install(ation)?|manual install(ation)?|credits|compatibility)\b/i;
-// Sections with nothing a reader of this site acts on. The repo link in the info box still leads to them.
-const DROP_SECTIONS = /^(licen[cs]e)\b/i;
+// Notes for people who work on the mod itself are folded too.
+const FOLD_SECTIONS = /^(requirements?|install(ation)?|manual install(ation)?|credits|compatibility|building( from source| \/ contributing)?$|verifying in-game|layout of the mod|where the source lives|why it exists)/i;
+// Sections with nothing a reader of this site acts on, or that repeat it: the Discord card is the info box's Help
+// row, "Documentation" links back here, and "Use as a dependency" is the same text in every README, kept once in
+// /using-a-mod-api/. The repo link in the info box still leads to them.
+const DROP_SECTIONS = /^(licen[cs]e|community|documentation|use as a dependency)\b/i;
+
+/**
+ * README sections that a guide of the same mod covers in full, by heading. The page keeps the heading, so old
+ * links to it still land, and links the guide instead of repeating it. `null` leaves the section out: the guide
+ * linked by a neighbouring section covers it.
+ */
+const COVERED_BY_GUIDE = {
+  sideload: {
+    'Build an app': 'guides/your-first-app',
+    'Sideload.Api, the modder shim': 'api',
+    'What the engine renders': ['guides/css-and-layout', 'guides/javascript-dom-and-events'],
+  },
+  snitch: { Usage: ['guides/installation', 'guides/console-commands'], 'For modders': 'guides/modder-api' },
+  hotline: { 'How it works': 'guides/how-it-works', 'For modders': 'guides/modder-api' },
+  tightbeam: { Configuration: 'guides/configuration', 'For modders': 'guides/modder-api' },
+  sidehustle: { 'For mod authors': 'guides/getting-started' },
+  personnel: { 'For pack authors: the pack format': ['guides/getting-started', 'guides/pack-format'] },
+  inkorporated: { 'For pack authors: the pack format': ['guides/getting-started', 'guides/pack-format', 'guides/authoring-tattoos'] },
+  l10n: {
+    'Quick start': 'guides/adopting-l10n-in-your-mod',
+    'Game 0.4.7, the 0.4.8 beta, and after the beta': null,
+    'Follow a language switch without a restart': null,
+    'Three rules for 0.4.8': null,
+    'Optional: register tables in code': null,
+    'Good to know': null,
+    'How the language is picked': null,
+    'For players: translate a mod': ['guides/translating-a-doodesch-mod', 'guides/sharing-your-translation-as-a-mod'],
+  },
+};
+
+/** Heading text without the emoji some READMEs put behind it. */
+const plainHeading = (h) => h.replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').trim();
+/** The anchor a heading of this text gets, so a folded section keeps its address. */
+const anchorOf = (h) => h.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-');
 
 /** A line of nothing but badge images, linked or not: shields.io, MLVScan, the Polyfill index. */
 const isBadgeRow = (line) => {
@@ -412,14 +448,24 @@ const isBadgeRow = (line) => {
 
 /**
  * Turns a repo README into a docs page: no duplicate title, no badges, no support line the info box repeats,
- * the install and credits sections folded, and no repo-relative links.
+ * the install and credits sections folded, sections a guide covers replaced by a link to it, and no repo-relative
+ * links.
  */
-function transformReadme(md, repo, ref, slug) {
+function transformReadme(md, repo, ref, slug, guides) {
   const lines = md.replace(/\r\n/g, '\n').split('\n');
   const out = [];
   let droppedTitle = false;
   let section = null;   // 'fold' | 'drop' | null for the current `##` section
   let inFence = false;
+
+  const covered = new Map(Object.entries(COVERED_BY_GUIDE[slug] ?? {}));
+  const found = new Set();
+  const linkTo = (target) => {
+    if (target === 'api') return `[API reference](/mods/${slug}/api/)`;
+    const guide = guides.find((g) => `guides/${g.name}` === target);
+    if (!guide) throw new Error(`COVERED_BY_GUIDE.${slug} names ${target}, which is not in content/guides`);
+    return `[${guide.title}](/mods/${slug}/${target}/)`;
+  };
 
   const closeFold = () => { if (section === 'fold') out.push('', '</details>', ''); };
 
@@ -429,9 +475,17 @@ function transformReadme(md, repo, ref, slug) {
       closeFold();
       const heading = line.replace(/^##\s+/, '').trim();
       if (DROP_SECTIONS.test(heading)) { section = 'drop'; continue; }
+      const plain = plainHeading(heading);
+      if (covered.has(plain)) {
+        found.add(plain);
+        section = 'drop';
+        const target = covered.get(plain);
+        if (target) out.push(`## ${plain}`, '', `See ${[target].flat().map(linkTo).join(' and ')}.`, '');
+        continue;
+      }
       if (FOLD_SECTIONS.test(heading)) {
         section = 'fold';
-        out.push(`<details><summary>${heading}</summary>`, '');
+        out.push(`<details id="${anchorOf(heading)}"><summary>${heading}</summary>`, '');
         continue;
       }
       section = null;
@@ -447,6 +501,10 @@ function transformReadme(md, repo, ref, slug) {
     out.push(line);
   }
   closeFold();
+  // A renamed README heading would bring the whole section back without anyone noticing.
+  for (const heading of covered.keys()) {
+    if (!found.has(heading)) console.warn(`  warning: ${slug} README has no section "${heading}", check COVERED_BY_GUIDE`);
+  }
 
   return absolutize(out.join('\n').replace(/^\n+/, ''), repo, ref);
 }
@@ -455,9 +513,10 @@ function transformReadme(md, repo, ref, slug) {
 function absolutize(md, repo, ref) {
   const blob = `https://github.com/${repo}/blob/${ref}/`;
   const raw = `https://raw.githubusercontent.com/${repo}/${ref}/`;
-  const local = (t) => !/^(https?:|\/\/|#|mailto:|data:)/.test(t);
+  const local = (t) => !/^(https?:|\/\/|\/mods\/|#|mailto:|data:)/.test(t);
 
-  return md
+  // Code is left alone: `<script src="app.js">` in an example is not a link of the README.
+  return md.split(/(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$|`[^`\n]+`)/m).map((part, i) => (i % 2 ? part : part
     .replace(/!\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g, (m, alt, target, rest) =>
       local(target) ? `![${alt}](${raw}${target.replace(/^\.\//, '')}${rest})` : m)
     .replace(/(?<!!)\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g, (m, text, target, rest) =>
@@ -468,7 +527,7 @@ function absolutize(md, repo, ref) {
       local(target)
         ? head + attr + eq + quote +
           (attr.toLowerCase() === 'src' ? raw : blob) + target.replace(/^\.\//, '') + quote
-        : m);
+        : m))).join('');
 }
 
 function infoBlock(mod) {
@@ -593,7 +652,7 @@ function buildMod(repo, examples) {
     '---',
     '',
   ].join('\n');
-  writeFileSync(join(dir, 'index.md'), front + infoBlock(mod) + '\n' + transformReadme(readme, repo.full_name, ref, slug) + '\n');
+  writeFileSync(join(dir, 'index.md'), front + infoBlock(mod) + '\n' + transformReadme(readme, repo.full_name, ref, slug, guides) + '\n');
   mod.pages.push(`/mods/${slug}/`);
 
   // Guides, hand written and committed to this repo
@@ -729,12 +788,20 @@ const catalogue = (list, empty) => (list.length
       `${m.released ? `\`${m.version}\`` : 'unreleased'} |`), ''].join('\n')
   : `${empty}\n`);
 
+// Mods a player installs for what they do in the game, although they also have an API or a modder guide. Without
+// this list a player would have to look for RVRepairVan under "Libraries for modders".
+const PLAYED = new Set(['based', 'clipwise', 'filterwise', 'hash', 'rollin', 'rvrepairvan', 'tightbeam']);
+// Shared source code without anything to install.
+const SOURCE_ONLY = new Set(['stash']);
+
 // A library is a mod other mods build on: it has an API reference, or a "Start here" guide for modders (L10n
 // ships no API file, but its first guide is how to adopt it).
-const isLibrary = (m) => !m.isExample && (m.coverage || m.start);
+const isSample = (m) => m.isExample || SOURCE_ONLY.has(m.slug);
+const isLibrary = (m) => !isSample(m) && !PLAYED.has(m.slug) && (m.coverage || m.start);
 const libraries = mods.filter(isLibrary);
-const players = mods.filter((m) => !m.isExample && !isLibrary(m));
-const samples = mods.filter((m) => m.isExample);
+const players = mods.filter((m) => !isSample(m) && !isLibrary(m));
+const samples = mods.filter(isSample);
+const playedWithApi = players.filter((m) => m.coverage);
 
 writeFileSync(join(OUT, '..', 'mods.md'), [
   '---',
@@ -755,6 +822,8 @@ writeFileSync(join(OUT, '..', 'mods.md'), [
   'Other mods build on these. [What do you want to build?](/build/) shows which one fits your task.',
   '',
   catalogue(libraries, 'None.'),
+  `These mods from the first list have an API too: ${playedWithApi.map((m) => `[${m.name}](/mods/${m.slug}/api/)`).join(', ')}.`,
+  '',
   '## Example projects',
   '',
   'Source code to read. You do not install these.',

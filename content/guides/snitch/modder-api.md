@@ -58,7 +58,7 @@ Snitch times `OnUpdate`, `OnFixedUpdate`, `OnLateUpdate` and `OnGUI` of every lo
 
 1. Start the game and run `snitch start` in the console.
 2. Run `snitch panels`. Your panel and its control counts appear.
-3. Open the panel from the `windows` list of the Overview window, or in the [web dashboard](/mods/snitch/guides/web-dashboard/).
+3. Press F6 twice for the expanded overlay. Your panel is a window there, and a card in the [web dashboard](/mods/snitch/guides/web-dashboard/).
 
 ![The My Mod card under Mod panels in the web dashboard, with the mode text, the queue counter, the Jobs state, the batch size slider, the Verbose toggle and the Flush queue button](/img/guides/snitch/mod-panels.webp)
 

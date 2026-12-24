@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Hotline catches mods that poll a raw function key (F1-F12) and adds a button for each key to that mod's panel. You trigger any mod's hotkey from one place, and two mods no longer fight over a key. The mod does not need to use the [Hotline API](/mods/hotline/guides/modder-api/).
+Hotline catches mods that poll a raw function key (F1-F12) and adds a button for each key to that mod's panel. You trigger any mod's hotkey from one place, even when two mods use the same key. The mod does not need to use the [Hotline API](/mods/hotline/guides/modder-api/).
 
 ## How it works
 
@@ -29,9 +29,10 @@ The overlay key (default **F6**) belongs to Hotline and is never caught. If a mo
 
 ## One window per mod
 
-A registered panel, forwarded data (for example from Snitch) and caught hotkeys land in one panel when they share the mod's name.
+A registered panel and caught hotkeys land in one panel when they share the mod's name.
 
 ## Limits
 
 - Hotline catches only mods that use the legacy `UnityEngine.Input`. Mods on the new Input System are not caught and are not affected.
+- Hotline sees only keys read with `GetKeyDown` inside `OnUpdate`, `OnLateUpdate` or `OnFixedUpdate`. Keys read in `OnGUI`, a coroutine or a MonoBehaviour are missed.
 - The vanilla game binds no function keys, so it is never touched.

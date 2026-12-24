@@ -9,7 +9,7 @@ Find your symptom below. Check `MelonLoader/Latest.log` first.
 
 ## The hub does not open in the main menu
 
-- Side Hustle did not load. The log must show `Side Hustle <version> ready - N gamemode(s) registered so far.` If not, put `SideHustle.dll` in `Mods` and install MelonLoader and S1API.
+- Side Hustle did not load. The log must show `Side Hustle <version> ready - N gamemode(s) registered so far.` If not, put `SideHustle.dll` in `Mods` and install its requirements: MelonLoader, S1API, Sideload 1.37+ and WhatsDab 1.2+.
 - The hub page needs Sideload. Without a Sideload that can mount surfaces, the classic hub shows instead.
 - `Enabled` is off. Set it to `true` under `[SideHustle_01_Main]` in `UserData/MelonPreferences.cfg`.
 - You pressed Esc on the hub. The plain menu keeps a "Side Hustle" entry that opens it again.

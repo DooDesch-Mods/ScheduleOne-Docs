@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Use the phone features around your page: icon, orientation, badge, notifications, key and images. To render a page outside the phone, see [Surfaces](/mods/sideload/guides/surfaces/).
+Use the phone features around your page: icon, orientation, badge, notifications, key and images. To show a page outside the phone, see [Render a page in your own panel](/mods/sideload/guides/surfaces/).
 
 **You need:** a registered app (`AppHandle`). See [Build your first app](/mods/sideload/guides/your-first-app/).
 
@@ -138,7 +138,7 @@ if (!app.IsOnScreen) app.Notify(sender, text);
 - Return `false` to decline. The press then goes to the next app that wants the same key. Decline when you cannot help the player.
 - A `focus()` before the field is painted is granted when the field is rendered.
 
-Key ownership, where keys are read, and caret rules are on [Keys and typing](/mods/sideload/guides/keys-and-typing/).
+Key ownership, where keys are read, and caret rules are on [Handle keys and typing](/mods/sideload/guides/keys-and-typing/).
 
 ## Show images
 
@@ -171,14 +171,14 @@ Sprites are cached per app. The same name replaces the picture.
 
 | You want | Result |
 |---|---|
-| Read or set a scroll offset | No. `scrollToEnd()` is the only scroll member. The host restores offsets after a rebuild when the content looks the same. |
-| Know where a box is | Yes, with Sideload 1.12+. `el.rect()` gives `{ x, y, width, height }` in CSS pixels from the screen's top left. It shows the last render, so a new box reads as zeroes. |
+| Read or set a scroll offset | No. `scrollToEnd()` is the only scroll method. |
+| Know where a box is | `el.rect()` or `el.getBoundingClientRect()`, in CSS pixels. |
 | Know the app opened or closed | Not from the page. `orientationchange` is the only state signal. Your mod can use `app.IsOpen` and `app.IsOnScreen`. |
 | Get a key other than Enter | Name it in `data-keys` on a text field. It arrives as `keydown`. Enter and Escape are refused: they already arrive as `keydown` and `back`. |
 | Get a key while the app is closed | From your mod: `app.OnKey(...)`. |
 | Type without a click first | Yes. Set `data-typing` on the field. |
 | Focus a control from script | Only `input` and `textarea`, with `el.focus()`. |
-| Clipboard, files, time zone | No. There is no `navigator`. |
+| Clipboard, files | No. |
 
 If the page cannot do it, ask whether your mod can, behind an `s1.call`.
 
@@ -188,7 +188,6 @@ The icon, badge and notification appear on the phone. The log shows a line for e
 
 ## Next
 
-- [Surfaces](/mods/sideload/guides/surfaces/)
-- [Keys and typing](/mods/sideload/guides/keys-and-typing/)
-- [The bridge](/mods/sideload/guides/the-bridge/)
+- [Handle keys and typing](/mods/sideload/guides/keys-and-typing/)
+- [Call C# from the page and back](/mods/sideload/guides/the-bridge/)
 - [API reference](/mods/sideload/api/)

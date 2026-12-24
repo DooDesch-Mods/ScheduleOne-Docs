@@ -5,9 +5,9 @@ sidebar:
   order: 3
 ---
 
-Move data between your page and your C# mod. Strings cross in both directions. Use JSON for structured data. No CLR object reaches the script and no script object reaches your mod.
+Move data between your page and your C# mod. Only strings cross, in both directions. Use JSON for structured data.
 
-**You need:** a registered app. See [Build your first app](/mods/sideload/guides/your-first-app/).
+**You need:** a registered app or a [surface](/mods/sideload/guides/surfaces/). See [Build your first app](/mods/sideload/guides/your-first-app/).
 
 | Direction | C# | JS |
 |---|---|---|
@@ -15,6 +15,7 @@ Move data between your page and your C# mod. Strings cross in both directions. U
 | mod tells the page | `app.Emit("name", payload)` | `s1.on('name', payload => ...)` |
 | page keeps its own state | - | `s1.storage.get/set/remove/clear` |
 | page reaches the network | `app.AllowHost("api.example.com")` | `fetch(url, init).then(...)` |
+| page reads the game | - | `s1api.money.cash` |
 | phone orientation | `app.Orientation("landscape", "portrait")` | `s1.orientation`, `s1.setOrientation(v)` |
 | player pressed back | - | `document.addEventListener('back', ...)` |
 
@@ -36,7 +37,7 @@ Move data between your page and your C# mod. Strings cross in both directions. U
    const raw = s1.call('items.list');
    ```
 
-A call with no handler returns `""` and logs a warning. A handler that throws returns `""` and logs the exception. The page sees only the empty string, so show a message for it.
+A call with no handler returns `""` and logs a warning. A handler that throws returns `""` and logs the exception.
 
 ### 2. Push an event to the page
 
@@ -59,7 +60,7 @@ A call with no handler returns `""` and logs a warning. A handler that throws re
 
 Keep the payload small. Send "something changed" and let the page ask for the data.
 
-Never call `Emit` inside an `OnCall` handler. It re-enters the script engine while the engine is still on the stack.
+Never call `Emit` inside an `OnCall` handler. The page is still running its own call at that point.
 
 ### 3. Send structured data
 
@@ -127,11 +128,46 @@ fetch('https://api.example.com/status')
   .catch(e => console.error('status failed:', e));
 ```
 
+## Read game data with S1API
+
+Needs Sideload 1.35+ and [S1API](https://github.com/ifBars/S1API) on the player's machine. The page reads the game by name, with no C# handler.
+
+```js
+if (s1api.available) {
+  cash.textContent = '$' + s1api.money.cash.toFixed(2);
+  s1api.on('money', (m) => { cash.textContent = '$' + m.cash.toFixed(2); });
+}
+```
+
+- `s1api` always exists. `s1api.available` is `false` without S1API, and a field reads as `null` until a save is loaded.
+- Reading is free. Changing the game needs your mod's permission: `app.AllowGameWrites("money")`.
+- The areas, fields and events are listed on the [Sideload page](/mods/sideload/#game-data-with-s1api).
+
+## Translate your page
+
+Needs Sideload 1.37+. Your English text is the key.
+
+1. Mark static text with `data-l10n`. Wrap text from a script in `t()`.
+
+   ```html
+   <h1 data-l10n>Orders</h1>
+   ```
+
+   ```js
+   status.textContent = t('{0} items left', count);
+   ```
+
+2. Add one file per language to the bundle as `Localization/<code>.json`, for example `Localization/de.json`:
+
+   ```json
+   { "Orders": "Bestellungen", "{0} items left": "Noch {0} Artikel" }
+   ```
+
+Text without a translation stays English. A player can override a language with `Mods/<appId>/Localization/<code>.json`.
+
 ## What a page cannot reach
 
-There is no `navigator`, no file access and no clipboard. Timers are the four standard ones plus `requestAnimationFrame`. `window` is an alias for the global object. For anything else, put it behind an `s1.call`. Your mod is ordinary C# with the whole game in reach.
-
-For limits that `s1.call` cannot fix, see [Phone integration](/mods/sideload/guides/phone-integration/).
+There is no file access and no clipboard. Put anything else behind an `s1.call`: your mod can reach the whole game.
 
 ## Check it works
 
@@ -139,6 +175,6 @@ The page shows the string your handler returned. When an event is emitted, the `
 
 ## Next
 
-- [Phone integration](/mods/sideload/guides/phone-integration/)
-- [Companion seam](/mods/sideload/guides/companion-seam/)
+- [Add phone features to your app](/mods/sideload/guides/phone-integration/)
+- [JavaScript, DOM and events reference](/mods/sideload/guides/javascript-dom-and-events/)
 - [API reference](/mods/sideload/api/)

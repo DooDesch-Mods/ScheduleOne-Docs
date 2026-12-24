@@ -50,7 +50,7 @@ The scratch world is a fresh copy of the default save on every launch. Side Hust
    - With a policy, Side Hustle restarts the game into a temporary profile that loads only the kept mods. Leaving the gamemode restarts into the full mod set.
    - The player confirms the change first. Installed mod files are never moved or deleted.
    - Names match the MelonLoader name or the DLL file name, case-insensitive.
-   - Always kept: MelonLoader, S1API, Side Hustle, your own mod, the multiplayer libraries, and every dependency of a kept mod.
+   - Always kept: MelonLoader, S1API, Side Hustle, Sideload, WhatsDab, your own mod, the multiplayer libraries, and every dependency of a kept mod.
    - A required mod that is not installed blocks the launch with a message to install it.
    - `DefaultRequiredModsOnly` preselects "Required mods only" on the Host form. The host can change it.
 

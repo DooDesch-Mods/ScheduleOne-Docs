@@ -5,14 +5,14 @@ sidebar:
   order: 6
 ---
 
-Look up how Snitch gets its numbers. Snitch shows only numbers it can back up.
+Look up how Snitch gets its numbers.
 
 ## The four layers
 
 | Layer | What it measures | Limit |
 |---|---|---|
 | Frame time and GC | A rolling window gives mean, median, p95, p99 and fps. It also counts GC gen-0 and gen-1 collections per 1000 frames. | None. Build-independent. Every other number is checked against it. |
-| Sections | Stopwatch time of named sections: the ones a mod registers through the [API](/mods/snitch/guides/modder-api/), and vanilla hot paths with `snitch vanilla on`. | Self-measured. It sees only wrapped methods and includes a small patch overhead. It is not a sampling profiler. |
+| Sections | Stopwatch time of named sections: every mod's `OnUpdate` and similar methods, Harmony patches, MonoBehaviours and coroutines, what a mod registers through the [API](/mods/snitch/guides/modder-api/), and vanilla hot paths with `snitch vanilla on`. | Self-measured. It sees only wrapped methods and includes a small patch overhead. It is not a sampling profiler. |
 | State distributions | Counts of entities by state (NPC movement and visibility, trash physics, quest state, mod providers), read a few times a second. | Read-only tallies. |
 | Ablation | `snitch ablate <lever>` switches a subsystem off, waits for a stable frame time and reports the change. | Needs a calm scene. |
 
