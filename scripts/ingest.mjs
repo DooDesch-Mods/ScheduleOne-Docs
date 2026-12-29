@@ -161,7 +161,7 @@ function discover() {
   const jq = '.[] | {name, full_name, description, topics, private, archived, fork, default_branch, html_url}';
   const repos = gh(`orgs/${ORG}/repos?per_page=100`, jq)
     .split('\n').filter(Boolean).map((l) => JSON.parse(l))
-    .filter((r) => !r.private && !r.archived && !r.fork)
+    .filter((r) => !r.private && !r.fork && (!r.archived || slugify(r.name) in DEPRECATED))
     .filter((r) => (r.topics ?? []).includes(TOPIC))
     .filter((r) => !SKIP.has(r.name));
   // Whether a repo is an example decides whether its vendored API copy gets published as a second, wrong
