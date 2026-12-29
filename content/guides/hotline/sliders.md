@@ -5,6 +5,10 @@ sidebar:
   order: 2
 ---
 
+:::caution[Deprecated]
+Hotline gets no further updates and none of my mods use it anymore. For a phone app or your own mod UI, use [Sideload](https://www.nexusmods.com/schedule1/mods/2360).
+:::
+
 Add a slider to your Hotline panel. You drag it in the overlay or write it with `hotline slider`.
 
 This page uses the **Hotline** API (`Hotline.Api`). For the Snitch API, see the [Snitch slider guide](/mods/snitch/guides/sliders/).
