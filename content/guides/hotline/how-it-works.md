@@ -5,6 +5,10 @@ sidebar:
   order: 4
 ---
 
+:::caution[Deprecated]
+Hotline gets no further updates and none of my mods use it anymore. For a phone app or your own mod UI, use [Sideload](https://www.nexusmods.com/schedule1/mods/2360).
+:::
+
 Hotline catches mods that poll a raw function key (F1-F12) and adds a button for each key to that mod's panel. You trigger any mod's hotkey from one place, even when two mods use the same key. The mod does not need to use the [Hotline API](/mods/hotline/guides/modder-api/).
 
 ## How it works

@@ -5,6 +5,10 @@ sidebar:
   order: 1
 ---
 
+:::caution[Deprecated]
+Hotline gets no further updates and none of my mods use it anymore. For a phone app or your own mod UI, use [Sideload](https://www.nexusmods.com/schedule1/mods/2360).
+:::
+
 Give your mod its own panel in the Hotline overlay. Players open the overlay with F6 and see your panel as a window. You write no `OnGUI` and no uGUI.
 
 **You need:** Hotline in your test game and a MelonLoader mod project. Players do not need Hotline: every call is a no-op without it.

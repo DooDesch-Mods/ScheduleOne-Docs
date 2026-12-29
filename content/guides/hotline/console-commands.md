@@ -5,6 +5,10 @@ sidebar:
   order: 3
 ---
 
+:::caution[Deprecated]
+Hotline gets no further updates and none of my mods use it anymore. For a phone app or your own mod UI, use [Sideload](https://www.nexusmods.com/schedule1/mods/2360).
+:::
+
 Look up a `hotline` command here. Open the in-game console and type it.
 
 ## Overlay

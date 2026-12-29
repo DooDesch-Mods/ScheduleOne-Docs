@@ -53,6 +53,12 @@ const NEXUS_IDS = {
   ActuallyWorkingEmployees: 3063, Drip: 3434, WhiteChristmas: 3502, Clipwise: 3504, Filterwise: 3505, Orderwise: 3519,
 };
 
+/** Mods that get no further updates, by slug. The text is shown above the overview and marks the mod in the list. */
+const DEPRECATED = {
+  hotline: 'Hotline gets no further updates and none of my mods use it anymore. For a phone app or your own mod UI, use [Sideload](https://www.nexusmods.com/schedule1/mods/2360).',
+  hotlineexample: 'Hotline is deprecated, so this example is no longer maintained. For your own mod UI, use [Sideload](https://www.nexusmods.com/schedule1/mods/2360).',
+};
+
 // An API surface is found by convention. The map is only for repos that do not follow one.
 const API_OVERRIDES = {};
 
@@ -571,6 +577,10 @@ function absolutize(md, repo, ref) {
         : m))).join('');
 }
 
+function deprecationNote(slug) {
+  return DEPRECATED[slug] ? `:::caution[Deprecated]\n${DEPRECATED[slug]}\n:::\n\n` : '';
+}
+
 function infoBlock(mod) {
   const rows = [];
   rows.push(mod.released
@@ -697,7 +707,7 @@ function buildMod(repo, examples) {
     '---',
     '',
   ].join('\n');
-  writeFileSync(join(dir, 'index.md'), front + infoBlock(mod) + '\n' + transformReadme(readme, repo.full_name, ref, slug, guides) + '\n');
+  writeFileSync(join(dir, 'index.md'), front + deprecationNote(slug) + infoBlock(mod) + '\n' + transformReadme(readme, repo.full_name, ref, slug, guides) + '\n');
   mod.pages.push(`/mods/${slug}/`);
 
   // Guides, hand written and committed to this repo
@@ -829,7 +839,7 @@ for (const repo of repos) {
 // the one thing this site promises not to have: a list of mods somebody has to remember to update.
 const catalogue = (list, empty) => (list.length
   ? ['| Mod | What it does | Version |', '|---|---|---|',
-    ...list.map((m) => `| [${m.name}](/mods/${m.slug}/) | ${(m.description || '').replace(/\|/g, '\\|')} | ` +
+    ...list.map((m) => `| [${m.name}](/mods/${m.slug}/) | ${DEPRECATED[m.slug] ? '**Deprecated.** ' : ''}${(m.description || '').replace(/\|/g, '\\|')} | ` +
       `${m.released ? `\`${m.version}\`` : 'unreleased'} |`), ''].join('\n')
   : `${empty}\n`);
 

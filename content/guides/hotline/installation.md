@@ -5,6 +5,10 @@ sidebar:
   order: 5
 ---
 
+:::caution[Deprecated]
+Hotline gets no further updates and none of my mods use it anymore. For a phone app or your own mod UI, use [Sideload](https://www.nexusmods.com/schedule1/mods/2360).
+:::
+
 Install Hotline and open the overlay with F6.
 
 **You need:** the IL2CPP build of Schedule I and MelonLoader 0.7.3. See [Install](/install/) for MelonLoader. Hotline does not use S1API.
