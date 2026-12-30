@@ -62,7 +62,8 @@ players install for what it does in the game stays under Mods even with an API: 
 ## How a mod gets in
 
 Give its GitHub repo the `game-schedule-i` topic. The next build finds it, reads it at its latest release tag
-and writes its pages. There is no list of mods in this repository to update.
+and writes its pages. There is no list of mods in this repository to update. A public `ScheduleOne-*` repo with a
+release is read even without the topic, and the build log warns about the missing topic.
 
 A mod gets an API reference section if it carries an API source file in one of the conventional places
 (`<Mod>.Api/*.cs`, `Api/*.cs`, `API.cs`). Example repos are excluded by their `example` topic, because the
