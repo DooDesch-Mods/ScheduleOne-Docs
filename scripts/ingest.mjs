@@ -1,8 +1,8 @@
 // Builds the per-mod pages from the mod repositories themselves. Run before `astro build`.
 //
 // The mod list is NOT kept here. It comes from the GitHub org: every public, non-archived repo carrying the
-// `game-schedule-i` topic is a candidate, and a repo that exposes an API source file gets a reference section.
-// A new mod appears in the docs by being tagged on GitHub, not by anyone editing this file.
+// `game-schedule-i` topic is a candidate, and so is every `ScheduleOne-*` repo that has a release. A repo that
+// exposes an API source file gets a reference section. Nobody has to edit this file for a new mod.
 //
 // Nothing is fetched from a working copy: the source of truth is each repo at its latest release tag, which is
 // the version a reader actually has installed. A repo with no release yet is read from its default branch and
@@ -50,7 +50,7 @@ const NEXUS_IDS = {
   Hotline: 2239, TightBeam: 2255, Personnel: 2275, Personify: 2276, PropHunt: 2283, Sideload: 2360,
   WhatsDab: 2361, Yoink: 2377, Hash: 2408, Polyfill: 2452, Reflash: 2879, Yesla: 2880, Chassis: 2918,
   Rollin: 2927, LooseEnds: 2948, MarcosBodyshop: 2987, NPC_Cards: 3015, MapExpansions: 3033, Based: 3034,
-  ActuallyWorkingEmployees: 3063, Drip: 3434, WhiteChristmas: 3502, Clipwise: 3504, Filterwise: 3505, Orderwise: 3519,
+  ActuallyWorkingEmployees: 3063, Bananacar: 3362, Drip: 3434, WhiteChristmas: 3502, Clipwise: 3504, Filterwise: 3505, Orderwise: 3519,
 };
 
 /** Mods that get no further updates, by slug. The text is shown above the overview and marks the mod in the list. */
@@ -159,11 +159,17 @@ const yaml = (s) => JSON.stringify(String(s ?? '').replace(/\s+/g, ' ').trim());
 
 function discover() {
   const jq = '.[] | {name, full_name, description, topics, private, archived, fork, default_branch, html_url}';
-  const repos = gh(`orgs/${ORG}/repos?per_page=100`, jq)
+  const candidates = gh(`orgs/${ORG}/repos?per_page=100`, jq)
     .split('\n').filter(Boolean).map((l) => JSON.parse(l))
     .filter((r) => !r.private && !r.fork && (!r.archived || slugify(r.name) in DEPRECATED))
-    .filter((r) => (r.topics ?? []).includes(TOPIC))
     .filter((r) => !SKIP.has(r.name));
+  // The topic alone is not enough: released mods went without a page because nobody had set it.
+  const repos = candidates.filter((r) => {
+    if ((r.topics ?? []).includes(TOPIC)) return true;
+    if (!r.name.startsWith('ScheduleOne-') || r.archived || !latestRef(r).released) return false;
+    console.warn(`::warning::${r.full_name} has a release but not the "${TOPIC}" topic, documented anyway`);
+    return true;
+  });
   // Whether a repo is an example decides whether its vendored API copy gets published as a second, wrong
   // reference. That must not hinge on someone remembering to tag it, so a mismatch stops the build.
   const untagged = repos.filter((r) => /Example$/.test(r.name) && !(r.topics ?? []).includes(EXAMPLE_TOPIC));
@@ -816,8 +822,8 @@ mkdirSync(GENERATED, { recursive: true });
 execFileSync('dotnet', ['build', '-c', 'Release', '--nologo', '-v', 'q', APIDOC], { stdio: 'inherit' });
 
 const repos = discover();
-if (!repos.length) throw new Error(`no public repo in ${ORG} carries the ${TOPIC} topic`);
-console.log(`ingest: ${repos.length} repos with topic ${TOPIC}`);
+if (!repos.length) throw new Error(`no mod repo found in ${ORG}`);
+console.log(`ingest: ${repos.length} repos`);
 
 // `ScheduleOne-SnitchExample` demonstrates `ScheduleOne-Snitch`. The link between them is the name, and
 // deriving it here means an example repo appears on its API page by existing, not by being listed.
@@ -845,7 +851,7 @@ const catalogue = (list, empty) => (list.length
 
 // Mods a player installs for what they do in the game, although they also have an API or a modder guide. Without
 // this list a player would have to look for RVRepairVan under "Libraries for modders".
-const PLAYED = new Set(['based', 'clipwise', 'filterwise', 'hash', 'rollin', 'rvrepairvan', 'tightbeam']);
+const PLAYED = new Set(['based', 'clipwise', 'filterwise', 'hash', 'marcosbodyshop', 'rollin', 'rvrepairvan', 'tightbeam']);
 // Shared source code without anything to install.
 const SOURCE_ONLY = new Set(['stash']);
 
